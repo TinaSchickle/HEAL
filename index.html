@@ -694,7 +694,7 @@ async function pushTest(){
   pushInfo = "Test wird gesendet …"; render();
   try{
     await pushRegister(true);
-    const r = await fetch(SB().url+"/functions/v1/heal-push", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({secret:SB().secret, test:true})});
+    const r = await fetch(SB().url+"/functions/v1/hyper-worker", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({secret:SB().secret, test:true})});
     const t = await r.text();
     pushInfo = r.ok ? "Test gesendet (" + t + "). Du kannst die App jetzt schließen." : "Server-Test fehlgeschlagen (" + r.status + "): " + t.slice(0,120);
   }catch(e){ pushInfo = "Server-Test fehlgeschlagen: " + (e && e.message || e); }
