@@ -520,7 +520,7 @@ function syncCard(){
 }
 function reminderCard(){
   let st;
-  if(remPerm==="granted") st = NATIVE_APP ? "Android-App: Erinnerungen laufen auch bei geschlossener App." + (remInfo ? "<br>"+esc(remInfo) : "") + "<br>Exakte Alarme: " + (exactState==="granted" ? "erlaubt" : exactState==="denied" ? "<b>nicht erlaubt</b>, Erinnerungen können sich stark verspäten" : "unbekannt") + (exactState==="denied" ? `<br><button type="button" data-act="exactset" style="margin-top:8px">Exakte Alarme erlauben</button>` : "") + `<br><button type="button" data-act="remtest" style="margin-top:8px">Test-Erinnerung in 10 Sekunden</button><br><span class="meta">Kommt eine Erinnerung nur beim Öffnen der App: In den Android-Einstellungen unter Apps, HEAL, Akku auf „Unbegrenzt“ bzw. „Nicht optimieren“ stellen.</span>` : "Web-Version: Erinnerungen kommen nur, solange HEAL geöffnet ist. Für Erinnerungen bei geschlossener App brauchst du die Android-App: <a href=\"https://github.com/TinaSchickle/HEAL/releases/latest/download/HEAL.apk\">APK laden</a> und installieren, die Web-Version dann vom Startbildschirm entfernen.";
+  if(remPerm==="granted") st = NATIVE_APP ? "Android-App: Erinnerungen laufen auch bei geschlossener App." + (remInfo ? "<br>"+esc(remInfo) : "") + "<br>Exakte Alarme: " + (exactState==="granted" ? "erlaubt" : exactState==="denied" ? "<b>nicht erlaubt</b>, Erinnerungen können sich stark verspäten" : "unbekannt") + (exactState==="denied" ? `<br><button type="button" data-act="exactset" style="margin-top:8px">Exakte Alarme erlauben</button>` : "") + `<br><button type="button" data-act="remtest" style="margin-top:8px">Test-Erinnerung in 10 Sekunden</button><br><span class="meta">Kommt eine Erinnerung nur beim Öffnen der App: In den Android-Einstellungen unter Apps, HEAL, Akku auf „Unbegrenzt“ bzw. „Nicht optimieren“ stellen.</span>` : pushOk() ? "Erinnerungen kommen vom Server und auch bei geschlossener App." + (pushInfo ? "<br>" + esc(pushInfo) : "") + `<br><button type="button" data-act="pushtest" style="margin-top:8px">Test-Erinnerung senden</button><br><span class="meta">Kommt nichts bei geschlossener App: In den Android-Einstellungen unter Apps, HEAL (bzw. Chrome), Akku auf „Unbegrenzt“ bzw. „Nicht optimieren“ stellen.</span>` : "Erinnerungen kommen nur, solange HEAL geöffnet ist." + (pushInfo ? "<br>" + esc(pushInfo) : "");
   else if(remPerm==="denied") st = "Blockiert. Bitte in den Android-Einstellungen für HEAL Benachrichtigungen erlauben.";
   else if(remPerm==="none") st = "Dieser Browser unterstützt keine Benachrichtigungen.";
   else st = `<button type="button" data-act="remind">Erinnerungen aktivieren</button>`;
@@ -579,7 +579,7 @@ function render(){
 }
 document.addEventListener("click", e=>{
   const t=e.target.closest("[data-tab]"); if(t){ tab=t.dataset.tab; location.hash=tab; render(); }
-  const a=e.target.closest("[data-act]"); if(a){ if(a.dataset.act==="remind") enableReminders(); if(a.dataset.act==="remtest") testReminder(); if(a.dataset.act==="exactset"){ const l=LN(); if(l) l.changeExactNotificationSetting().catch(()=>{}); } if(a.dataset.act==="relock") relock(); if(a.dataset.act==="sbsync") syncAll(); }
+  const a=e.target.closest("[data-act]"); if(a){ if(a.dataset.act==="remind") enableReminders(); if(a.dataset.act==="remtest") testReminder(); if(a.dataset.act==="pushtest") pushTest(); if(a.dataset.act==="exactset"){ const l=LN(); if(l) l.changeExactNotificationSetting().catch(()=>{}); } if(a.dataset.act==="relock") relock(); if(a.dataset.act==="sbsync") syncAll(); }
 });
 document.addEventListener("change", e=>{
   const aid=e.target.dataset?.antwort;
@@ -672,7 +672,36 @@ async function refreshPerm(){
     else remPerm = "none";
   }catch{ remPerm = "none"; }
 }
+/* Web-Push (nur Web-Version): Das Gerät meldet sich beim Server (Supabase) an. Der Server schickt die Erinnerungen zu den Uhrzeiten, auch bei geschlossener App. Im Server liegen nur Plan-IDs, keine Klartexte. */
+let pushInfo = "";
+const u8 = s => Uint8Array.from(atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")), c=>c.charCodeAt(0));
+const pushSlots = () => Object.fromEntries(SLOTS.map(([hh,z])=>[hh, ((D.daily.find(g=>g.zeit===z)||{}).items||[]).map(i=>i.id)]));
+const pushOk = () => !NATIVE_APP && SB() && SB().vapid && "serviceWorker" in navigator && "PushManager" in window;
+async function pushRegister(force){
+  if(!D || !pushOk() || remPerm!=="granted") return;
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:u8(SB().vapid)});
+    const slots = pushSlots(), sig = JSON.stringify([sub.endpoint, slots]);
+    if(force || store.get("pushsig","")!==sig){ await sbRpc("heal_push_register", {p_sub:sub.toJSON(), p_slots:slots}); store.set("pushsig", sig); }
+    pushInfo = "Server-Erinnerungen sind aktiv.";
+  }catch(e){ pushInfo = "Server-Erinnerungen nicht möglich: " + (e && e.message || e); }
+  if(tab==="daily") render();
+}
+async function pushTest(){
+  if(!pushOk()) return;
+  pushInfo = "Test wird gesendet …"; render();
+  try{
+    await pushRegister(true);
+    const r = await fetch(SB().url+"/functions/v1/heal-push", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({secret:SB().secret, test:true})});
+    const t = await r.text();
+    pushInfo = r.ok ? "Test gesendet (" + t + "). Du kannst die App jetzt schließen." : "Server-Test fehlgeschlagen (" + r.status + "): " + t.slice(0,120);
+  }catch(e){ pushInfo = "Server-Test fehlgeschlagen: " + (e && e.message || e); }
+  render();
+}
 async function syncReminders(){
+  pushRegister();
   const ln = LN(); if(!ln || !D || remPerm!=="granted") return;
   try{
     const pend = await ln.getPending();
@@ -711,6 +740,7 @@ async function enableReminders(){
   await refreshPerm();
   const ln = LN();
   if(ln && remPerm==="granted"){ try{ await ln.createChannel({id:"heal-reminder", name:"Erinnerungen Daily Plan", importance:4}); }catch{} await syncReminders(); }
+  else if(remPerm==="granted") await pushRegister(true);
   render();
 }
 async function tick(){

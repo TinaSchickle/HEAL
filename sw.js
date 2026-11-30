@@ -17,6 +17,17 @@ self.addEventListener("fetch", e => {
     }).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match("index.html")))
   );
 });
+/* Web-Push vom Server (Supabase Edge Function): kommt auch bei geschlossener App */
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { try { d = { body: e.data.text() }; } catch {} }
+  e.waitUntil(self.registration.showNotification(d.title || "HEAL", {
+    body: d.body || "Im Daily Plan ist noch etwas offen.",
+    tag: d.tag || "heal-push",
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png"
+  }));
+});
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   e.waitUntil(clients.matchAll({ type: "window" }).then(cs => {
