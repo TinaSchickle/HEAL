@@ -138,6 +138,23 @@ table.t td{padding:9px 10px 9px 0;border-top:1px solid var(--line);vertical-alig
 .day-head .bar{flex:1;min-width:160px;margin:0}
 .antwort{width:100%;margin:2px 0 8px 27px;max-width:calc(100% - 27px);font:inherit;font-size:.9rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;resize:vertical}
 .dtl{display:block;font-size:.82rem;color:var(--muted)}
+/* Umschalter Planning / Doing */
+.areas{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px;max-width:360px}
+.areas button{flex:1;font:600 1rem var(--body);color:var(--muted);background:none;border:0;border-radius:8px;padding:9px 12px;cursor:pointer}
+.areas button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+/* Foodlist */
+table.food{width:100%;border-collapse:collapse;table-layout:fixed}
+table.food th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 4px;border-bottom:1px solid var(--line)}
+table.food td{padding:4px;border-top:1px solid var(--line);vertical-align:top}
+table.food th:first-child{width:40%} table.food th:last-child{width:34px}
+.food textarea,.food-add input{font:inherit;font-size:.9rem;width:100%;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px}
+.food textarea{resize:none;field-sizing:content;min-height:2em;display:block}
+.food textarea:hover,.food textarea:focus{border-color:var(--line)}
+.food-del{font:600 1rem var(--body);color:var(--muted);background:none;border:0;cursor:pointer;padding:4px 6px}
+.food-add{display:flex;gap:8px;margin-top:10px}
+.food-add input{border-color:var(--line);min-width:0}
+.food-add button{font:600 .85rem var(--body);border:0;border-radius:8px;padding:6px 14px;background:var(--accent);color:var(--bg);cursor:pointer;white-space:nowrap}
+.card.f-super{border-top:5px solid var(--good)} .card.f-do{border-top:5px solid var(--lab)} .card.f-neutral{border-top:5px solid var(--muted)} .card.f-dont{border-top:5px solid var(--bad)}
 .foot{margin-top:40px;color:var(--muted);font-size:.8rem}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
 </style>
@@ -152,6 +169,7 @@ table.t td{padding:9px 10px 9px 0;border-top:1px solid var(--line);vertical-alig
     </div>
     <div class="stats" id="stats"></div>
   </header>
+  <div class="areas" id="areas" role="group" aria-label="Bereich"></div>
   <nav role="tablist" id="tabs"></nav>
   <main id="view"></main>
   <p class="foot">Keine Diagnose, ersetzt keine ärztliche Beratung. Viele Aussagen beruhen auf Abstracts, nicht auf Volltexten. Studien beschreiben Gruppen, nicht die Person.</p>
@@ -190,7 +208,52 @@ const ratePill = (normen, v) => { const [t,c] = rate(normen, v); return `<span c
 
 const done = new Set(store.get("done", []));
 let tab = (location.hash||"#uebersicht").slice(1);
-const TABS = [["uebersicht","Übersicht"],["daily","Daily Plan"],["symptome","Symptome"],["supplemente","Supplemente"],["plan","Mein Plan"],["todo","To-do"],["einkauf","Einkaufsliste"],["arzt","Arzt"],["werte","Werte"],["recherche","Recherche"],["wissen","Wissensbasis"],["personen","Personen"]];
+const DOING = [["daily","Daily Plan"],["food","Foodlist"]];
+const PLANNING = [["uebersicht","Übersicht"],["symptome","Symptome"],["supplemente","Supplemente"],["plan","Mein Plan"],["todo","To-do"],["einkauf","Einkaufsliste"],["arzt","Arzt"],["werte","Werte"],["recherche","Recherche"],["wissen","Wissensbasis"],["personen","Personen"]];
+const AREAS = {planning:["Planning",PLANNING], doing:["Doing",DOING]};
+const areaOf = t => DOING.some(([id])=>id===t) ? "doing" : "planning";
+const lastTab = {planning:"uebersicht", doing:"daily"};
+
+/* Foodlist: eigene Einträge, lokal gespeichert und über Supabase abgeglichen (eine Sonderzeile mit Datum 1900-01-01). Neuere Änderung gewinnt. */
+const FOOD_CATS = [["super","Super Dos"],["do","Dos"],["neutral","Neutral"],["dont","Don'ts"]];
+const FOOD_DAY = "1900-01-01";
+const foodGet = () => { const f = store.get("food", null) || {}; const c = f.cats || {}; return {ts:f.ts||0, cats:Object.fromEntries(FOOD_CATS.map(([k])=>[k, c[k]||[]]))}; };
+function foodSave(f){ f.ts = Date.now(); store.set("food", f); foodPush().catch(()=>{}); }
+async function foodPush(){
+  const f = foodGet(); if(!SB() || !f.ts) return;
+  await sbRpc("heal_push", {p_rows:[{day:FOOD_DAY, checked:[JSON.stringify(f.cats)], plan:[], updated_at:new Date(f.ts).toISOString()}]});
+}
+function foodMerge(row){
+  const ts = Date.parse(row.updated_at); if(!(ts > foodGet().ts)) return false;
+  try{ store.set("food", {ts, cats:JSON.parse(row.checked[0])}); return true; }catch{ return false; }
+}
+function viewFood(){
+  const f = foodGet();
+  return `<h2>Foodlist</h2><p class="lead">Meine Lebensmittel mit eigenen Notizen. Antippen zum Ändern, alles wird automatisch gespeichert.</p>
+  <div class="grid2">${FOOD_CATS.map(([k,l])=>`<section class="card f-${k}"><h3>${esc(l)}</h3>
+    <table class="food"><tr><th>Lebensmittel</th><th>Notizen</th><th></th></tr>
+    ${f.cats[k].map(r=>`<tr><td><textarea rows="1" aria-label="Lebensmittel" data-food="${k}" data-id="${esc(r.id)}" data-f="name">${esc(r.name)}</textarea></td><td><textarea rows="1" aria-label="Notizen zu ${esc(r.name)}" placeholder="Notiz" data-food="${k}" data-id="${esc(r.id)}" data-f="note">${esc(r.note)}</textarea></td><td><button type="button" class="food-del" aria-label="${esc(r.name)} löschen" data-fooddel="${k}" data-id="${esc(r.id)}">×</button></td></tr>`).join("")}</table>
+    <form class="food-add" data-foodadd="${k}"><input name="name" placeholder="Neues Lebensmittel" aria-label="Neues Lebensmittel für ${esc(l)}" autocomplete="off"><button type="submit">Dazu</button></form></section>`).join("")}</div>`;
+}
+document.addEventListener("submit", e=>{
+  const k = e.target.dataset?.foodadd; if(!k) return;
+  e.preventDefault();
+  const name = e.target.elements.name.value.trim(); if(!name) return;
+  const f = foodGet(); f.cats[k].push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), name, note:""}); foodSave(f); render();
+  const inp = document.querySelector(`[data-foodadd="${k}"] input`); if(inp) inp.focus();
+});
+document.addEventListener("input", e=>{
+  const k = e.target.dataset?.food; if(!k) return;
+  const f = foodGet(), r = f.cats[k].find(x=>x.id===e.target.dataset.id); if(!r) return;
+  r[e.target.dataset.f] = e.target.value; f.ts = Date.now(); store.set("food", f);
+});
+document.addEventListener("change", e=>{ if(e.target.dataset?.food) foodPush().catch(()=>{}); });
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-fooddel]"); if(!b) return;
+  const k = b.dataset.fooddel, f = foodGet(), r = f.cats[k].find(x=>x.id===b.dataset.id); if(!r) return;
+  if(!confirm(`„${r.name}“ löschen?`)) return;
+  f.cats[k] = f.cats[k].filter(x=>x!==r); foodSave(f); render();
+});
 
 function currentPhase(){
   const t = today();
@@ -569,15 +632,18 @@ function viewPersonen(){
       ${p.email?`<div class="lbl">E-Mail</div><p class="mail">${esc(p.email)}</p>`:""}
       ${p.notiz?`<div class="lbl">Notiz</div><p>${esc(p.notiz)}</p>`:""}</article>`).join("")}</div>`).join("")}`;
 }
-const VIEWS = {wissen:viewWissen,personen:viewPersonen,daily:viewDaily,arzt:viewArzt,uebersicht:viewUebersicht,symptome:viewSymptome,supplemente:viewSupp,plan:viewPlan,todo:viewTodo,einkauf:viewEinkauf,werte:viewWerte,recherche:viewRecherche};
+const VIEWS = {food:viewFood,wissen:viewWissen,personen:viewPersonen,daily:viewDaily,arzt:viewArzt,uebersicht:viewUebersicht,symptome:viewSymptome,supplemente:viewSupp,plan:viewPlan,todo:viewTodo,einkauf:viewEinkauf,werte:viewWerte,recherche:viewRecherche};
 function render(){
   if(!VIEWS[tab]) tab="uebersicht";
   $("#sub").textContent = D.titel + " · Stand " + fmtDate(D.stand);
-  $("#tabs").innerHTML = TABS.map(([id,l])=>`<button role="tab" aria-selected="${id===tab}" data-tab="${id}">${l}</button>`).join("");
-  renderStats();
+  const area = areaOf(tab); lastTab[area] = tab;
+  $("#areas").innerHTML = Object.entries(AREAS).map(([id,[l]])=>`<button type="button" aria-pressed="${id===area}" data-area="${id}">${l}</button>`).join("");
+  $("#tabs").innerHTML = AREAS[area][1].map(([id,l])=>`<button role="tab" aria-selected="${id===tab}" data-tab="${id}">${l}</button>`).join("");
+  renderStats(); $("#stats").hidden = area!=="planning";
   $("#view").innerHTML = VIEWS[tab]();
 }
 document.addEventListener("click", e=>{
+  const ar=e.target.closest("[data-area]"); if(ar){ tab=lastTab[ar.dataset.area]; location.hash=tab; render(); }
   const t=e.target.closest("[data-tab]"); if(t){ tab=t.dataset.tab; location.hash=tab; render(); }
   const a=e.target.closest("[data-act]"); if(a){ if(a.dataset.act==="remind") enableReminders(); if(a.dataset.act==="remtest") testReminder(); if(a.dataset.act==="pushtest") pushTest(); if(a.dataset.act==="exactset"){ const l=LN(); if(l) l.changeExactNotificationSetting().catch(()=>{}); } if(a.dataset.act==="relock") relock(); if(a.dataset.act==="sbsync") syncAll(); }
 });
@@ -632,9 +698,12 @@ async function syncAll(){
   sbBusy = true;
   try{
     const from = logicalDate(new Date(Date.now()-30*DAY));
-    const rows = await sbRpc("heal_pull", {p_from:from}) || [];
+    const rows = await sbRpc("heal_pull", {p_from:FOOD_DAY}) || [];
     const remote = {}; let changedToday = false; const k0 = logicalDate();
+    let foodTs = 0;
     for(const r of rows){
+      if(r.day===FOOD_DAY){ foodTs = Date.parse(r.updated_at); if(foodMerge(r) && tab==="food" && !document.activeElement?.closest("#view")) render(); continue; }
+      if(r.day<from) continue;
       remote[r.day] = Date.parse(r.updated_at);
       if(remote[r.day] > store.get("dailyts:"+r.day, 0)){
         store.set("daily:"+r.day, r.checked||[]); if(r.plan && r.plan.length) store.set("dailyall:"+r.day, r.plan); store.set("dailyts:"+r.day, remote[r.day]);
@@ -649,6 +718,7 @@ async function syncAll(){
       if(remote[k]===undefined || lts>remote[k]){ if(!lts) store.set("dailyts:"+k, Date.now()); push.push(k); }
     }
     await sbPush(push);
+    if(foodGet().ts > foodTs) await foodPush();
     sbInfo = "Letzter Abgleich: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
     if(changedToday) syncReminders();
     if(tab==="daily") render();
