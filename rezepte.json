@@ -2,13 +2,13 @@
  "rezepte": [
   {
    "id": "2026-12-08-fenchel-leber",
-   "titel": "Fenchel-Kartoffel-Stampf mit Hühnerleber und weichem Ei",
+   "titel": "Fenchel-Kartoffel-Stampf mit Rinderleber und weichem Ei",
    "zeit": "ca. 35 Min",
    "portionen": 1,
-   "kcal": 568,
+   "kcal": 621,
    "haupt": [
     {
-     "name": "Hühnerleber",
+     "name": "Rinderleber",
      "art": "fleisch"
     },
     {
@@ -24,11 +24,11 @@
      "art": "ei"
     }
    ],
-   "warnung": "Vitamin A: Die Portion liegt an der Obergrenze von 3.000 µg am Tag. Nicht mehr Leber nehmen und in derselben Woche keine weitere Leber oder Leberwurst. Laut EFSA Leber am besten höchstens einmal im Monat.",
+   "warnung": "Vitamin A: Die Portion enthält rund 17.600 µg, etwa das Sechsfache der Tagesobergrenze von 3.000 µg. Höchstens einmal pro Woche und in dieser Woche keine weitere Leber, Leberwurst, Lebertran oder Vitamin-A-Präparate. EFSA nennt Leber höchstens einmal im Monat.",
    "zutaten": [
     {
-     "name": "Hühnerleber",
-     "menge": "30 g"
+     "name": "Rinderleber",
+     "menge": "75 g"
     },
     {
      "name": "Fenchel",
@@ -63,14 +63,14 @@
     "Kartoffeln würfeln und den Fenchel in dünne Streifen schneiden (Fenchelgrün aufheben). Beides zugedeckt in wenig Salzwasser 20 Minuten weich garen, im Topf oder in der Kenwood bei 100 °C mit niedrigster Rührstufe.",
     "Das Ei 7 Minuten kochen, abschrecken und schälen.",
     "Etwas Kochwasser auffangen. Kartoffeln und Fenchel mit Olivenöl und Liebstöckel grob stampfen, mit Kochwasser cremig machen.",
-    "Leber vorbereiten (siehe unten) und im heißen Butterschmalz bei mittlerer Hitze 3–4 Minuten je Seite braten.",
+    "Leber vorbereiten (siehe unten) und im heißen Butterschmalz bei mittlerer Hitze etwa 3 Minuten je Seite braten (bei 1 cm dicken Scheiben).",
     "Leber salzen, mit halbiertem Ei und Fenchelgrün auf den Stampf geben."
    ],
    "abschnitte": [
     {
      "titel": "Leber für Anfängerinnen",
      "punkte": [
-      "Vorbereiten: Nicht waschen, das verteilt Keime. Trocken tupfen, weiße Häute, Sehnen und grünliche Stellen wegschneiden, in gleich große Stücke teilen.",
+      "Vorbereiten: Nicht waschen, das verteilt Keime. Trocken tupfen, die dünne Außenhaut abziehen, Adern und Sehnen herausschneiden, in etwa 1 cm dicke Scheiben schneiden.",
       "Gar: Innen durchgegart, ohne rosa Kern und roten Saft (Kerntemperatur mindestens 72 °C). Zur Kontrolle das dickste Stück aufschneiden.",
       "Hygiene: Brett, Messer und Hände sofort heiß mit Spülmittel waschen. Leber am Kauftag verarbeiten oder einfrieren."
      ]
@@ -87,72 +87,72 @@
    "makros": [
     {
      "name": "Protein",
-     "g": 21.4,
-     "ep": 15,
+     "g": 30.9,
+     "ep": 20,
      "ziel": "15–20"
     },
     {
      "name": "Fett",
-     "g": 25.0,
-     "ep": 40,
+     "g": 26.1,
+     "ep": 38,
      "ziel": "30–40"
     },
     {
      "name": "Kohlenhydrate",
-     "g": 60.1,
-     "ep": 45,
+     "g": 61.3,
+     "ep": 42,
      "ziel": "40–55"
     }
    ],
    "gesaettigt": {
-    "g": 7.9,
+    "g": 8.3,
     "ep": 12
    },
    "ballaststoffe": 8.6,
    "naehrstoffe": [
     [
      "Vitamin D",
-     "2,4 µg",
+     "3,1 µg",
      "10 µg",
-     "24"
+     "31"
     ],
     [
      "Vitamin A",
-     "3017 µg RE",
+     "17620 µg RE",
      "700 µg RE",
-     "431"
+     "2517"
     ],
     [
      "Jod",
-     "49 µg",
+     "50,6 µg",
      "150 µg",
-     "33"
+     "34"
     ],
     [
      "Selen",
-     "13,5 µg *",
+     "24,8 µg",
      "75 µg",
-     "18"
+     "33"
     ],
     [
      "Eisen",
-     "6,7 mg",
+     "9,4 mg",
      "15 mg",
-     "44"
+     "63"
     ],
     [
      "Magnesium",
-     "132 mg",
+     "140 mg",
      "300 mg",
-     "44"
+     "47"
     ]
    ],
    "hinweise": [
-    "* Für Hühnerleber fehlt der Selenwert, die Summe ist eine Untergrenze.",
     "Berechnet mit den norwegischen Matvaretabellen: Fenchel mit Rohwerten, Butterschmalz als Butter.",
     "Gesättigte Fette liegen mit 12 E% etwas über dem Ziel.",
     "Im Winter nennt NNR bei wenig Sonne 20 µg Vitamin D am Tag.",
-    "Bei Schilddrüsenmedikamenten den Abstand zu diesem eisenreichen Essen ärztlich klären."
+    "Bei Schilddrüsenmedikamenten den Abstand zu diesem eisenreichen Essen ärztlich klären.",
+    "Rinderleber ist sehr purinreich (erhöht die Harnsäure). Für „leicht verdaulich“ aus der Lebensmittelliste wurde kein belastbarer Beleg gefunden."
    ],
    "quellen": [
     [
@@ -166,6 +166,10 @@
     [
      "EFSA 2024: Obergrenze Vitamin A",
      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11154838"
+    ],
+    [
+     "gesundheit.de: Purinreiche Lebensmittel",
+     "https://www.gesundheit.de/ernaehrung/gesund-essen/galerie-purinhaltige-lebensmittel-id213433"
     ]
    ]
   }
