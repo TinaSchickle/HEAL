@@ -676,6 +676,152 @@
      "https://pubmed.ncbi.nlm.nih.gov/40180691/"
     ]
    ]
+  },
+  {
+   "id": "2026-12-08-gnocchi-zucchini-rahm",
+   "titel": "5. Kartoffel-Gnocchi in Zucchini-Liebstöckel-Rahm",
+   "zeit": "ca. 50 Min",
+   "portionen": 1,
+   "kcal": 701,
+   "haupt": [
+    {
+     "name": "Kartoffel",
+     "art": "beilage"
+    },
+    {
+     "name": "Zucchini",
+     "art": "gemuese"
+    },
+    {
+     "name": "Rohmilch",
+     "art": "milch"
+    }
+   ],
+   "zutaten": [
+    {
+     "name": "Kartoffeln",
+     "menge": "230 g"
+    },
+    {
+     "name": "Dinkelmehl 630",
+     "menge": "55 g"
+    },
+    {
+     "name": "Ei",
+     "menge": "1 Stück (55 g)"
+    },
+    {
+     "name": "Zucchini",
+     "menge": "200 g"
+    },
+    {
+     "name": "Rohmilch",
+     "menge": "200 g"
+    },
+    {
+     "name": "Butter",
+     "menge": "10 g"
+    },
+    {
+     "name": "Salz, Pfeffer, Muskat, Liebstöckel, Wasser",
+     "vorrat": true
+    }
+   ],
+   "schritte": [
+    "Etwa 230 g rohe Kartoffeln (ergibt 200 g gekocht) in der Schale 25 Minuten kochen. Heiß pellen, zerdrücken (nicht mixen, sonst wird es klebrig) und kurz ausdampfen lassen.",
+    "Mit Ei, Mehl und Salz rasch verkneten. Zur Rolle formen und in 2 cm große Stücke schneiden. Ist der Teig sehr klebrig, etwas mehr Mehl nehmen.",
+    "Zucchini fein würfeln und in der selbst gemachten Butter 6 Minuten dünsten. Bitter schmeckende Zucchini wegwerfen, sie ist giftig.",
+    "Milch und Gewürze dazugeben und 8 Minuten leise einköcheln, bis es sämig ist.",
+    "Gnocchi in siedendem Salzwasser garen. Sobald sie oben schwimmen, noch 1 Minute ziehen lassen, dann in den Rahm heben."
+   ],
+   "abschnitte": [
+    {
+     "titel": "Warum gut",
+     "punkte": [
+      "Leber: Für dieses Gericht gibt es keinen belastbaren Beleg für eine Wirkung auf die Leber.",
+      "Darm: Frisch gekochte Kartoffelstärke wird gut verdaut. Die 200 g Zucchini liegen über der FODMAP-armen Menge (etwa 65–75 g), bei Blähungen also weniger nehmen.",
+      "Schilddrüse: Milch und Ei liefern Jod."
+     ]
+    }
+   ],
+   "makros": [
+    {
+     "name": "Protein",
+     "g": 27.1,
+     "ep": 15,
+     "ziel": "15–20"
+    },
+    {
+     "name": "Fett",
+     "g": 23.6,
+     "ep": 30,
+     "ziel": "30–40"
+    },
+    {
+     "name": "Kohlenhydrate",
+     "g": 90.9,
+     "ep": 54,
+     "ziel": "40–55"
+    }
+   ],
+   "gesaettigt": {
+    "g": 12.4,
+    "ep": 16
+   },
+   "ballaststoffe": 8.8,
+   "naehrstoffe": [
+    [
+     "Vitamin D",
+     "2,4 µg",
+     "10 µg",
+     "24"
+    ],
+    [
+     "Vitamin A",
+     "303,4 µg RE",
+     "700 µg RE",
+     "43"
+    ],
+    [
+     "Jod",
+     "77,6 µg",
+     "150 µg",
+     "52"
+    ],
+    [
+     "Selen",
+     "13,1 µg",
+     "75 µg",
+     "17"
+    ],
+    [
+     "Eisen",
+     "4,0 mg",
+     "15 mg",
+     "26"
+    ],
+    [
+     "Magnesium",
+     "140,4 mg",
+     "300 mg",
+     "47"
+    ]
+   ],
+   "hinweise": [
+    "Gesättigte Fette liegen über dem Ziel (unter 10 E%), vor allem durch Vollmilch und Butter.",
+    "Von Oktober bis März nennt NNR bei wenig Sonne 20 µg Vitamin D am Tag.",
+    "Gerechnet mit Weizenmehl statt Dinkel, roher Zucchini und Bio-Vollmilch (4,1 % Fett)."
+   ],
+   "quellen": [
+    [
+     "Verdauung von Kartoffelstärke (PubMed)",
+     "https://pubmed.ncbi.nlm.nih.gov/3812341/"
+    ],
+    [
+     "Zucchini und FODMAP (Sekundärquelle)",
+     "https://www.gourmendfoods.com/blogs/learn/zucchini-fodmap"
+    ]
+   ]
   }
  ]
 }
