@@ -157,12 +157,12 @@ table.food th:first-child{width:40%} table.food th:last-child{width:34px}
 .card.f-super{border-top:5px solid var(--good)} .card.f-do{border-top:5px solid var(--lab)} .card.f-neutral{border-top:5px solid var(--muted)} .card.f-dont{border-top:5px solid var(--bad)}
 /* Lebensmittel: breite Tabelle, seitlich wischbar, Name bleibt stehen */
 .lm-wrap{overflow-x:auto}
-table.lm{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px}
+table.lm{border-collapse:separate;border-spacing:0;width:100%;min-width:1340px}
 table.lm th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 4px;vertical-align:bottom;border-bottom:1px solid var(--line)}
 table.lm th small{display:block;text-transform:none;letter-spacing:0;font-weight:400}
 table.lm td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top}
 table.lm th:first-child,table.lm td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);width:150px;min-width:130px}
-table.lm .num{width:76px} table.lm .jn{width:104px} table.lm .note{min-width:200px} table.lm .del{width:34px}
+table.lm .num{width:76px} table.lm .jn{width:104px} table.lm .note{min-width:360px} table.lm .del{width:34px}
 .lm textarea{font:inherit;font-size:.9rem;width:100%;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;resize:none;field-sizing:content;min-height:2em;display:block}
 .lm textarea:hover,.lm textarea:focus{border-color:var(--line)}
 .lm input,.lm select{font:inherit;font-size:.9rem;width:100%;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
@@ -279,15 +279,30 @@ document.addEventListener("click", e=>{
 const LM_DAY = "1900-01-02";
 const LM_NUM = [["jod","Jod","µg / 100 g"],["eisen","Eisen","mg / 100 g"],["magnesium","Magnesium","mg / 100 g"],["zink","Zink","mg / 100 g"]];
 const LM_JN = [["entz","Entzündungs&shy;hemmend"],["verdaulich","Leicht verdaulich"],["darm","Darm&shy;freundlich"],["leber","Leber&shy;freundlich"],["antiviral","Antiviral"]];
-const lmGet = () => { const f = store.get("lm", null) || {}; return {ts:f.ts||0, rows:f.rows||[]}; };
+const lmGet = () => { const f = store.get("lm", null) || {}; return {ts:f.ts||0, seed:f.seed||0, rows:f.rows||[]}; };
+/* Geprüfte Einträge. Nährstoffe: Bundeslebensmittelschlüssel 4.0 (Max Rubner-Institut, CC BY 4.0). Bei neuen Einträgen version erhöhen. */
+const LM_SEED = {version:1, rows:[
+  {name:"Fenchel", jod:"1", eisen:"0,73", magnesium:"12", zink:"0,22", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"",
+   note:"Knolle roh, Werte aus BLS 4.0 (G430100, Max Rubner-Institut). Gegart leicht verdaulich, roh FODMAP-arm bis ca. 75 g. Antiviral: keine Humanstudien gefunden. Samen/Tee enthalten Estragol: ganze Samen statt Pulver."}
+]};
+/* Wie bei der Foodlist: einmal pro Version, erst nach dem Abgleich, eigene Eingaben bleiben (nur leere Felder werden gefüllt). */
+function lmSeed(){
+  const f = lmGet(); if(f.seed>=LM_SEED.version) return false;
+  LM_SEED.rows.forEach((s,i)=>{
+    const r = f.rows.find(x=>x.name.trim().toLowerCase()===s.name.toLowerCase());
+    if(r) Object.keys(s).forEach(k=>{ if(!r[k]) r[k]=s[k]; });
+    else f.rows.push({id:"s"+LM_SEED.version+"-"+i, ...s});
+  });
+  f.seed = LM_SEED.version; lmSave(f); return true;
+}
 function lmSave(f){ f.ts = Date.now(); store.set("lm", f); lmPush().catch(()=>{}); }
 async function lmPush(){
   const f = lmGet(); if(!SB() || !f.ts) return;
-  await sbRpc("heal_push", {p_rows:[{day:LM_DAY, checked:[JSON.stringify(f.rows)], plan:[], updated_at:new Date(f.ts).toISOString()}]});
+  await sbRpc("heal_push", {p_rows:[{day:LM_DAY, checked:[JSON.stringify(f.rows), String(f.seed)], plan:[], updated_at:new Date(f.ts).toISOString()}]});
 }
 function lmMerge(row){
   const ts = Date.parse(row.updated_at); if(!(ts > lmGet().ts)) return false;
-  try{ store.set("lm", {ts, rows:JSON.parse(row.checked[0])}); return true; }catch{ return false; }
+  try{ store.set("lm", {ts, seed:Number(row.checked[1])||0, rows:JSON.parse(row.checked[0])}); return true; }catch{ return false; }
 }
 function viewLebensmittel(){
   const f = lmGet();
@@ -790,6 +805,7 @@ async function syncAll(){
     await sbPush(push);
     if(foodSeed() && tab==="food" && !document.activeElement?.closest("#view")) render();
     if(foodGet().ts > foodTs) await foodPush();
+    if(lmSeed() && tab==="lebensmittel" && !document.activeElement?.closest("#view")) render();
     if(lmGet().ts > lmTs) await lmPush();
     sbInfo = "Letzter Abgleich: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
     if(changedToday) syncReminders();
@@ -906,6 +922,7 @@ function startApp(){
   if(started) return; started = true;
   dailyHousekeeping(); lastDay = logicalDate();
   if(!SB() && foodSeed()) render();
+  if(!SB() && lmSeed()) render();
   refreshPerm().then(async ()=>{
     const ln = LN(); if(ln && remPerm==="granted"){ try{ await ln.createChannel({id:"heal-reminder", name:"Erinnerungen Daily Plan", importance:4}); }catch{} }
     await syncReminders(); tick(); syncAll();
