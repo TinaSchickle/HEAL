@@ -281,17 +281,27 @@ const LM_NUM = [["jod","Jod","µg / 100 g"],["eisen","Eisen","mg / 100 g"],["mag
 const LM_JN = [["entz","Entzündungs&shy;hemmend"],["verdaulich","Leicht verdaulich"],["darm","Darm&shy;freundlich"],["leber","Leber&shy;freundlich"],["antiviral","Antiviral"]];
 const lmGet = () => { const f = store.get("lm", null) || {}; return {ts:f.ts||0, seed:f.seed||0, rows:f.rows||[]}; };
 /* Geprüfte Einträge. Nährstoffe: Bundeslebensmittelschlüssel 4.0 (Max Rubner-Institut, CC BY 4.0). Bei neuen Einträgen version erhöhen. */
-const LM_SEED = {version:1, rows:[
-  {name:"Fenchel", jod:"1", eisen:"0,73", magnesium:"12", zink:"0,22", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"",
-   note:"Knolle roh, Werte aus BLS 4.0 (G430100, Max Rubner-Institut). Gegart leicht verdaulich, roh FODMAP-arm bis ca. 75 g. Antiviral: keine Humanstudien gefunden. Samen/Tee enthalten Estragol: ganze Samen statt Pulver."}
+const LM_SEED = {version:2, rows:[
+  {v:1, name:"Fenchel", jod:"1", eisen:"0,73", magnesium:"12", zink:"0,22", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"",
+   note:"Knolle roh, Werte aus BLS 4.0 (G430100, Max Rubner-Institut). Gegart leicht verdaulich, roh FODMAP-arm bis ca. 75 g. Antiviral: keine Humanstudien gefunden. Samen/Tee enthalten Estragol: ganze Samen statt Pulver."},
+  {v:2, name:"Pak Choi", jod:"0,3", eisen:"0,63", magnesium:"21", zink:"0,28", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"",
+   note:"Roh, BLS 4.0 (G324100). Besser gegart: sehr große Mengen roh (Fallbericht: über 1 kg täglich, monatelang) können die Schilddrüse blockieren. FODMAP-arm bis ca. 75 g."},
+  {v:2, name:"Zwiebel", jod:"2", eisen:"0,69", magnesium:"10", zink:"0,21", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"",
+   note:"Speisezwiebel roh, BLS 4.0 (G480100). FODMAP-reich, kann blähen und bei Reflux reizen."},
+  {v:2, name:"Knoblauch", jod:"2,5", eisen:"0,70", magnesium:"16", zink:"0,88", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"",
+   note:"Roh, BLS 4.0 (G490100). Übliche Portion nur wenige Gramm. FODMAP-reich. Entzündung/Leber: Studien mit Präparaten. Erkältung: nur eine Studie, Belege unzureichend."},
+  {v:2, name:"Lauch", jod:"1", eisen:"0,40", magnesium:"7", zink:"0,20", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"",
+   note:"Roh, BLS 4.0 (G470100). Grüne Blätter verträglicher, weißer Teil FODMAP-reich."}
 ]};
+const LM_GROUPS = [["gemuese","Gemüse"]]; /* später z. B. ["obst","Obst"] */
+const lmGroup = r => LM_GROUPS.some(([k])=>k===r.gruppe) ? r.gruppe : "gemuese";
 /* Wie bei der Foodlist: einmal pro Version, erst nach dem Abgleich, eigene Eingaben bleiben (nur leere Felder werden gefüllt). */
 function lmSeed(){
   const f = lmGet(); if(f.seed>=LM_SEED.version) return false;
-  LM_SEED.rows.forEach((s,i)=>{
+  LM_SEED.rows.filter(x=>x.v>f.seed).forEach(({v, ...s},i)=>{
     const r = f.rows.find(x=>x.name.trim().toLowerCase()===s.name.toLowerCase());
     if(r) Object.keys(s).forEach(k=>{ if(!r[k]) r[k]=s[k]; });
-    else f.rows.push({id:"s"+LM_SEED.version+"-"+i, ...s});
+    else f.rows.push({id:"s"+v+"-"+i, gruppe:"gemuese", ...s});
   });
   f.seed = LM_SEED.version; lmSave(f); return true;
 }
@@ -313,18 +323,19 @@ function viewLebensmittel(){
     <td class="note"><textarea rows="1" aria-label="Notizen zu ${esc(r.name)}" placeholder="Notiz" ${attr(r,"note")}>${esc(r.note)}</textarea></td>
     <td class="del"><button type="button" class="food-del" aria-label="${esc(r.name)} löschen" data-lmdel="${esc(r.id)}">×</button></td></tr>`;
   return `<h2>Lebensmittel</h2><p class="lead">Lebensmittel nach meinen Kriterien, Nährstoffe je 100 g. Antippen zum Ändern, alles wird automatisch gespeichert. Die Tabelle lässt sich seitlich wischen.</p>
-  <section class="card"><div class="lm-wrap"><table class="lm">
+  <p class="meta" style="margin-bottom:12px">teils = teilweise oder nur schwach belegt · – = nicht bewertet</p>
+  ${LM_GROUPS.map(([g,titel])=>{ const rows = f.rows.filter(r=>lmGroup(r)===g); return `<section class="card" style="margin-bottom:14px"><h3>${titel}</h3><div class="lm-wrap"><table class="lm">
     <tr><th>Lebensmittel</th>${LM_NUM.map(([,l,u])=>`<th class="num">${l}<small>${u}</small></th>`).join("")}${LM_JN.map(([,l])=>`<th class="jn">${l}</th>`).join("")}<th class="note">Notizen</th><th class="del"></th></tr>
-    ${f.rows.map(zeile).join("")}</table></div>
-    ${f.rows.length?"":`<p class="lm-empty">Noch keine Einträge.</p>`}
-    <form class="food-add" data-lmadd><input name="name" placeholder="Neues Lebensmittel" aria-label="Neues Lebensmittel" autocomplete="off"><button type="submit">Dazu</button></form></section>`;
+    ${rows.map(zeile).join("")}</table></div>
+    ${rows.length?"":`<p class="lm-empty">Noch keine Einträge.</p>`}
+    <form class="food-add" data-lmadd="${g}"><input name="name" placeholder="Neues Lebensmittel" aria-label="Neues Lebensmittel für ${titel}" autocomplete="off"><button type="submit">Dazu</button></form></section>`; }).join("")}`;
 }
 document.addEventListener("submit", e=>{
-  if(e.target.dataset?.lmadd===undefined) return;
+  const g = e.target.dataset?.lmadd; if(!g) return;
   e.preventDefault();
   const name = e.target.elements.name.value.trim(); if(!name) return;
-  const f = lmGet(); f.rows.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), name, note:""}); lmSave(f); render();
-  const inp = document.querySelector("[data-lmadd] input"); if(inp) inp.focus();
+  const f = lmGet(); f.rows.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), gruppe:g, name, note:""}); lmSave(f); render();
+  const inp = document.querySelector(`[data-lmadd="${g}"] input`); if(inp) inp.focus();
 });
 document.addEventListener("input", e=>{
   const id = e.target.dataset?.lm; if(!id) return;
