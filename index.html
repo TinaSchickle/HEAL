@@ -281,7 +281,7 @@ const LM_NUM = [["jod","Jod","µg / 100 g"],["eisen","Eisen","mg / 100 g"],["mag
 const LM_JN = [["entz","Entzündungs&shy;hemmend"],["verdaulich","Leicht verdaulich"],["darm","Darm&shy;freundlich"],["leber","Leber&shy;freundlich"],["antiviral","Antiviral"]];
 const lmGet = () => { const f = store.get("lm", null) || {}; return {ts:f.ts||0, seed:f.seed||0, rows:f.rows||[]}; };
 /* Geprüfte Einträge. Nährstoffe: Bundeslebensmittelschlüssel 4.0 (Max Rubner-Institut, CC BY 4.0). Bei neuen Einträgen version erhöhen. */
-const LM_SEED = {version:8, rows:[
+const LM_SEED = {version:9, rows:[
   {v:1, name:"Fenchel", jod:"1", eisen:"0,73", magnesium:"12", zink:"0,22", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"",
    note:"Knolle roh, Werte aus BLS 4.0 (G430100, Max Rubner-Institut). Gegart leicht verdaulich, roh FODMAP-arm bis ca. 75 g. Antiviral: keine Humanstudien gefunden. Samen/Tee enthalten Estragol: ganze Samen statt Pulver."},
   {v:2, name:"Pak Choi", jod:"0,3", eisen:"0,63", magnesium:"21", zink:"0,28", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"",
@@ -343,15 +343,17 @@ const LM_SEED = {version:8, rows:[
   {v:7, name:"Honigmelone", gruppe:"obst", jod:"", eisen:"0,19", magnesium:"9", zink:"0,10", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F533100). Jod: unter der Messgrenze."},
   {v:7, name:"Pfirsich", gruppe:"obst", jod:"", eisen:"0,28", magnesium:"9", zink:"0,13", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F203100). FODMAP-reich. Jod: unter der Messgrenze."},
   {v:7, name:"Pflaume", gruppe:"obst", jod:"", eisen:"0,20", magnesium:"7", zink:"0,09", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F220100). FODMAP-reich. Jod: unter der Messgrenze."},
-  {v:7, name:"Dattel", gruppe:"obst", jod:"1", eisen:"0,63", magnesium:"51", zink:"0,26", entz:"teils", verdaulich:"nein", darm:"ja", leber:"teils", antiviral:"", note:"GETROCKNET, BLS 4.0 (F504400). Ca. 79 g Zucker je 100 g: bei Haut und Zucker aufpassen. FODMAP-reich."},
+  {v:7, name:"Dattel", gruppe:"obst", jod:"1", eisen:"0,63", magnesium:"51", zink:"0,26", entz:"teils", verdaulich:"nein", darm:"ja", leber:"teils", antiviral:"", note:"GETROCKNET, BLS 4.0 (F504400). Ca. 79 g Zucker je 100 g. FODMAP-reich."},
   {v:7, name:"Erdbeeren", gruppe:"beeren", jod:"1", eisen:"0,46", magnesium:"13", zink:"0,11", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F301100). Vitamin C 57 mg."},
   {v:7, name:"Cranberries", gruppe:"beeren", jod:"2", eisen:"0,86", magnesium:"7", zink:"0,26", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F407100, Moosbeere). Getrocknete sind meist gezuckert."},
   {v:7, name:"Blaubeeren", gruppe:"beeren", jod:"2", eisen:"0,71", magnesium:"6", zink:"0,14", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F304100, Heidelbeere). Gleicher Wert wie bei der wilden."},
   {v:8, name:"Schwarze Johannisbeere", gruppe:"beeren", jod:"1", eisen:"1,1", magnesium:"23", zink:"0,25", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F323100). Vitamin C 177 mg."},
   {v:8, name:"Sanddorn", gruppe:"beeren", jod:"", eisen:"0,36", magnesium:"10", zink:"0,21", entz:"teils", verdaulich:"", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F405100). Vitamin C 450 mg. Jod: kein Wert im BLS."},
-  {v:8, name:"Hagebutte", gruppe:"beeren", jod:"1", eisen:"1,0", magnesium:"29", zink:"0,34", entz:"teils", verdaulich:"", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F402100). Vitamin C 1045 mg (roh, Verarbeitung senkt ihn). Kerne und Härchen entfernen."}
+  {v:8, name:"Hagebutte", gruppe:"beeren", jod:"1", eisen:"1,0", magnesium:"29", zink:"0,34", entz:"teils", verdaulich:"", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F402100). Vitamin C 1045 mg (roh, Verarbeitung senkt ihn). Kerne und Härchen entfernen."},
+  {v:9, name:"Rinderleber", gruppe:"fisch", jod:"14", eisen:"6,9", magnesium:"21", zink:"3,9", entz:"", verdaulich:"ja", darm:"", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (V531100). Sehr eisenreich, aber extrem viel Vitamin A (ca. 19.800 µg je 100 g, Obergrenze 3.000 µg am Tag): nur selten, höchstens alle 1 bis 2 Wochen eine kleine Portion."},
+  {v:9, name:"Lachs", gruppe:"fisch", jod:"5", eisen:"0,24", magnesium:"23", zink:"0,32", entz:"ja", verdaulich:"ja", darm:"", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (T410100). Omega-3, Vitamin D 3,8 µg, Vitamin B12 3,9 µg. Durchgaren, roh nur in Sushi-Qualität."}
 ]};
-const LM_GROUPS = [["gemuese","Gemüse"],["kraeuter","Kräuter"],["obst","Obst"],["beeren","Beeren"]]; /* später z. B. ["obst","Obst"] */
+const LM_GROUPS = [["gemuese","Gemüse"],["kraeuter","Kräuter"],["obst","Obst"],["beeren","Beeren"],["fisch","Fisch und Fleisch"]]; /* später z. B. ["obst","Obst"] */
 const lmGroup = r => LM_GROUPS.some(([k])=>k===r.gruppe) ? r.gruppe : "gemuese";
 /* Wie bei der Foodlist: einmal pro Version, erst nach dem Abgleich, eigene Eingaben bleiben (nur leere Felder werden gefüllt). */
 function lmSeed(){
