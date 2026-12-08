@@ -1,0 +1,173 @@
+{
+ "rezepte": [
+  {
+   "id": "2026-12-08-fenchel-leber",
+   "titel": "Fenchel-Kartoffel-Stampf mit Hühnerleber und weichem Ei",
+   "zeit": "ca. 35 Min",
+   "portionen": 1,
+   "kcal": 568,
+   "haupt": [
+    {
+     "name": "Hühnerleber",
+     "art": "fleisch"
+    },
+    {
+     "name": "Fenchel",
+     "art": "gemuese"
+    },
+    {
+     "name": "Kartoffeln",
+     "art": "beilage"
+    },
+    {
+     "name": "Ei",
+     "art": "ei"
+    }
+   ],
+   "warnung": "Vitamin A: Die Portion liegt an der Obergrenze von 3.000 µg am Tag. Nicht mehr Leber nehmen und in derselben Woche keine weitere Leber oder Leberwurst. Laut EFSA Leber am besten höchstens einmal im Monat.",
+   "zutaten": [
+    {
+     "name": "Hühnerleber",
+     "menge": "30 g"
+    },
+    {
+     "name": "Fenchel",
+     "menge": "150 g"
+    },
+    {
+     "name": "Kartoffeln (Gewicht geschält)",
+     "menge": "280 g"
+    },
+    {
+     "name": "Ei (ca. 60 g)",
+     "menge": "1"
+    },
+    {
+     "name": "Butterschmalz",
+     "menge": "8 g"
+    },
+    {
+     "name": "Olivenöl",
+     "menge": "10 g"
+    },
+    {
+     "name": "Liebstöckel",
+     "menge": "etwas"
+    },
+    {
+     "name": "Salz, Pfeffer, Wasser",
+     "vorrat": true
+    }
+   ],
+   "schritte": [
+    "Kartoffeln würfeln und den Fenchel in dünne Streifen schneiden (Fenchelgrün aufheben). Beides zugedeckt in wenig Salzwasser 20 Minuten weich garen, im Topf oder in der Kenwood bei 100 °C mit niedrigster Rührstufe.",
+    "Das Ei 7 Minuten kochen, abschrecken und schälen.",
+    "Etwas Kochwasser auffangen. Kartoffeln und Fenchel mit Olivenöl und Liebstöckel grob stampfen, mit Kochwasser cremig machen.",
+    "Leber vorbereiten (siehe unten) und im heißen Butterschmalz bei mittlerer Hitze 3–4 Minuten je Seite braten.",
+    "Leber salzen, mit halbiertem Ei und Fenchelgrün auf den Stampf geben."
+   ],
+   "abschnitte": [
+    {
+     "titel": "Leber für Anfängerinnen",
+     "punkte": [
+      "Vorbereiten: Nicht waschen, das verteilt Keime. Trocken tupfen, weiße Häute, Sehnen und grünliche Stellen wegschneiden, in gleich große Stücke teilen.",
+      "Gar: Innen durchgegart, ohne rosa Kern und roten Saft (Kerntemperatur mindestens 72 °C). Zur Kontrolle das dickste Stück aufschneiden.",
+      "Hygiene: Brett, Messer und Hände sofort heiß mit Spülmittel waschen. Leber am Kauftag verarbeiten oder einfrieren."
+     ]
+    },
+    {
+     "titel": "Warum gut",
+     "punkte": [
+      "Leber: Für eine leberschonende Wirkung dieses Gerichts gibt es keinen bekannten Beleg.",
+      "Darm: Fenchel gilt als leicht verdaulich, aber die Menge zählt: Roh ist er bis 75 g FODMAP-arm, ab 145 g mittel. Zu gegartem Fenchel wurde nichts gefunden. Für „gut für den Darm“ fehlen Studien zur Knolle. Bei Blähungen oder beim ersten Test 75 g nehmen.",
+      "Schilddrüse: Ei und Leber liefern Eisen, Jod und Selen. Dass das Gericht den TSH-Wert verbessert, ist nicht belegt."
+     ]
+    }
+   ],
+   "makros": [
+    {
+     "name": "Protein",
+     "g": 21.4,
+     "ep": 15,
+     "ziel": "15–20"
+    },
+    {
+     "name": "Fett",
+     "g": 25.0,
+     "ep": 40,
+     "ziel": "30–40"
+    },
+    {
+     "name": "Kohlenhydrate",
+     "g": 60.1,
+     "ep": 45,
+     "ziel": "40–55"
+    }
+   ],
+   "gesaettigt": {
+    "g": 7.9,
+    "ep": 12
+   },
+   "ballaststoffe": 8.6,
+   "naehrstoffe": [
+    [
+     "Vitamin D",
+     "2,4 µg",
+     "10 µg",
+     "24"
+    ],
+    [
+     "Vitamin A",
+     "3017 µg RE",
+     "700 µg RE",
+     "431"
+    ],
+    [
+     "Jod",
+     "49 µg",
+     "150 µg",
+     "33"
+    ],
+    [
+     "Selen",
+     "13,5 µg *",
+     "75 µg",
+     "18"
+    ],
+    [
+     "Eisen",
+     "6,7 mg",
+     "15 mg",
+     "44"
+    ],
+    [
+     "Magnesium",
+     "132 mg",
+     "300 mg",
+     "44"
+    ]
+   ],
+   "hinweise": [
+    "* Für Hühnerleber fehlt der Selenwert, die Summe ist eine Untergrenze.",
+    "Berechnet mit den norwegischen Matvaretabellen: Fenchel mit Rohwerten, Butterschmalz als Butter.",
+    "Gesättigte Fette liegen mit 12 E% etwas über dem Ziel.",
+    "Im Winter nennt NNR bei wenig Sonne 20 µg Vitamin D am Tag.",
+    "Bei Schilddrüsenmedikamenten den Abstand zu diesem eisenreichen Essen ärztlich klären."
+   ],
+   "quellen": [
+    [
+     "FODMAP Everyday: Fenchel",
+     "https://www.fodmapeveryday.com/ingredients/fennel/"
+    ],
+    [
+     "Biology Insights: Fenchel und Verdauung",
+     "https://biologyinsights.com/is-fennel-good-for-digestion-heres-the-evidence/"
+    ],
+    [
+     "EFSA 2024: Obergrenze Vitamin A",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC11154838"
+    ]
+   ]
+  }
+ ]
+}

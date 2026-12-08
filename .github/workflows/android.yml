@@ -8,6 +8,7 @@ on:
       - index.html
       - manifest.json
       - data.enc.json
+      - rezepte.json
       - icons/**
       - package.json
       - capacitor.config.json

@@ -168,6 +168,29 @@ table.lm .num{width:76px} table.lm .jn{width:104px} table.lm .note{min-width:360
 .lm input,.lm select{font:inherit;font-size:.9rem;width:100%;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 .lm select option{background:var(--surface);color:var(--ink)}
 .lm-empty{color:var(--muted);font-size:.9rem;padding:14px 4px}
+/* Rezepte: Karten eingeklappt, Einkaufsliste daneben (schmal: darüber) */
+.rz-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+.rz-side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media (max-width:760px){.rz-layout{grid-template-columns:minmax(0,1fr)}.rz-side{order:-1;position:static;max-height:none}}
+.rz{margin-bottom:12px;padding:0;overflow:hidden}
+.rz>details>summary{list-style:none;cursor:pointer;padding:16px 18px 10px}
+.rz>details>summary::-webkit-details-marker{display:none}
+.rz summary h3{display:flex;justify-content:space-between;gap:10px;margin:0 0 10px;font:600 1.15rem/1.3 var(--display)}
+.rz summary h3:after{content:"▾";color:var(--muted);transition:transform .2s}
+.rz details[open] summary h3:after{transform:rotate(180deg)}
+.rz-chips{display:flex;gap:8px;flex-wrap:wrap}
+.rz-chip{--c:var(--accent);display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:99px;font-size:.85rem;font-weight:600;background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.rz-chip.fleisch{--c:var(--bad)} .rz-chip.fisch{--c:var(--lab)} .rz-chip.ei{--c:var(--warn)} .rz-chip.beilage{--c:var(--ext)} .rz-chip.obst{--c:var(--res)}
+.rz-body{padding:4px 18px 14px;border-top:1px solid var(--line)}
+.rz-body h3.sec{font:600 .8rem var(--body);margin:20px 0 8px}
+.rz-body ol{margin:0;padding-left:20px} .rz-body ol li{margin:5px 0}
+.rz-pick{display:flex;gap:10px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:.9rem}
+.rz-pick input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.rz-macro{display:flex;height:22px;border-radius:99px;overflow:hidden;margin:8px 0}
+.rz-macro i{display:block}
+.rz-key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.85rem}
+.rz-key span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.rz-side summary{cursor:pointer;font:600 1.05rem var(--body)}
 .foot{margin-top:40px;color:var(--muted);font-size:.8rem}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
 </style>
@@ -221,7 +244,7 @@ const ratePill = (normen, v) => { const [t,c] = rate(normen, v); return `<span c
 
 const done = new Set(store.get("done", []));
 let tab = (location.hash||"#uebersicht").slice(1);
-const DOING = [["daily","Daily Plan"],["food","Foodlist"],["lebensmittel","Lebensmittel"]];
+const DOING = [["daily","Daily Plan"],["food","Foodlist"],["lebensmittel","Lebensmittel"],["rezepte","Rezepte"]];
 const PLANNING = [["uebersicht","Übersicht"],["symptome","Symptome"],["supplemente","Supplemente"],["plan","Mein Plan"],["todo","To-do"],["einkauf","Einkaufsliste"],["arzt","Arzt"],["werte","Werte"],["recherche","Recherche"],["wissen","Wissensbasis"],["personen","Personen"]];
 const AREAS = {planning:["Planning",PLANNING], doing:["Doing",DOING]};
 const areaOf = t => DOING.some(([id])=>id===t) ? "doing" : "planning";
@@ -419,6 +442,89 @@ document.addEventListener("click", e=>{
   const f = lmGet(), r = f.rows.find(x=>x.id===b.dataset.lmdel); if(!r) return;
   if(!confirm(`„${r.name}“ löschen?`)) return;
   f.rows = f.rows.filter(x=>x!==r); lmSave(f); render();
+});
+
+/* Rezepte: Inhalte aus rezepte.json. Auswahl für die Einkaufsliste lokal gespeichert und abgeglichen (Sonderzeile 1900-01-03). */
+const REZ_DAY = "1900-01-03";
+let REZEPTE = null;
+const rezOpen = new Set();
+const rezGet = () => { const f = store.get("rez", null) || {}; return {ts:f.ts||0, sel:f.sel||[], got:f.got||[], side:!!f.side}; };
+function rezSave(f){ f.ts = Date.now(); store.set("rez", f); rezPush().catch(()=>{}); }
+async function rezPush(){
+  const f = rezGet(); if(!SB() || !f.ts) return;
+  await sbRpc("heal_push", {p_rows:[{day:REZ_DAY, checked:[JSON.stringify({sel:f.sel, got:f.got})], plan:[], updated_at:new Date(f.ts).toISOString()}]});
+}
+function rezMerge(row){
+  const f = rezGet(), ts = Date.parse(row.updated_at); if(!(ts > f.ts)) return false;
+  try{ store.set("rez", {...f, ...JSON.parse(row.checked[0]), ts}); return true; }catch{ return false; }
+}
+async function loadRezepte(){
+  const urls = NATIVE_APP ? ["https://tinaschickle.github.io/HEAL/rezepte.json?t="+Date.now(), "rezepte.json"] : ["rezepte.json"];
+  for(const u of urls){ try{ const r=await fetch(u,{cache:"no-store"}); if(r.ok){ REZEPTE=(await r.json()).rezepte; break; } }catch{} }
+  if(tab==="rezepte") render();
+}
+/* Gleiche Zutat aus mehreren Rezepten wird zu einer Zeile */
+function einkaufItems(sel){
+  const map = new Map();
+  (REZEPTE||[]).filter(r=>sel.includes(r.id)).forEach(r=>r.zutaten.filter(z=>!z.vorrat).forEach(z=>{
+    const k = z.name.toLowerCase(), e = map.get(k) || {key:k, name:z.name, mengen:[]};
+    if(z.menge) e.mengen.push(z.menge); map.set(k, e);
+  }));
+  return [...map.values()];
+}
+const REZ_ICON = {fleisch:"🥩", fisch:"🐟", gemuese:"🥬", ei:"🥚", beilage:"🥔", obst:"🍊", milch:"🥛"};
+const MAKRO_FARBE = {Kohlenhydrate:"var(--lab)", Fett:"var(--warn)", Protein:"var(--accent)"};
+const liste = a => `<ul class="plain">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+function rezKarte(r, sel){
+  const summe = r.makros.reduce((s,m)=>s+m.ep,0) || 1;
+  return `<article class="card rz"><details data-rez="${esc(r.id)}" ${rezOpen.has(r.id)?"open":""}>
+    <summary><h3>${esc(r.titel)}</h3><div class="rz-chips">${r.haupt.map(h=>`<span class="rz-chip ${esc(h.art)}"><span aria-hidden="true">${REZ_ICON[h.art]||"🍽️"}</span>${esc(h.name)}</span>`).join("")}</div>
+      <div class="meta" style="margin-top:8px">${esc(r.zeit)} · ${esc(r.portionen)} Portion · ${esc(r.kcal)} kcal</div></summary>
+    <div class="rz-body">
+      ${r.warnung?`<div class="note" style="margin:12px 0 0">⚠️ ${esc(r.warnung)}</div>`:""}
+      <h3 class="sec" style="margin-top:16px">Zutaten</h3>${liste(r.zutaten.map(z=>(z.menge?z.menge+" ":"")+z.name))}
+      <h3 class="sec">Zubereitung</h3><ol>${r.schritte.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+      ${(r.abschnitte||[]).map(a=>`<h3 class="sec">${esc(a.titel)}</h3>${liste(a.punkte)}`).join("")}
+      <h3 class="sec">Verhältnis der Makros</h3>
+      <div class="rz-macro" role="img" aria-label="${esc(r.makros.map(m=>m.name+" "+m.ep+" Prozent").join(", "))}">${r.makros.map(m=>`<i style="width:${m.ep/summe*100}%;background:${MAKRO_FARBE[m.name]||"var(--muted)"}"></i>`).join("")}</div>
+      <div class="rz-key">${r.makros.map(m=>`<span style="--c:${MAKRO_FARBE[m.name]||"var(--muted)"}">${esc(m.name)} ${esc(m.ep)} %</span>`).join("")}</div>
+      <div class="scroll"><table class="t" style="margin-top:10px"><tr><th>Makro</th><th>g</th><th>E%</th><th>Ziel E%</th></tr>
+        ${r.makros.map(m=>`<tr><td>${esc(m.name)}</td><td>${num(m.g)}</td><td>${esc(m.ep)}</td><td>${esc(m.ziel)}</td></tr>`).join("")}
+        <tr><td>davon gesättigt</td><td>${num(r.gesaettigt.g)}</td><td>${esc(r.gesaettigt.ep)}</td><td>unter 10</td></tr>
+        <tr><td>Ballaststoffe</td><td>${num(r.ballaststoffe)}</td><td></td><td></td></tr></table></div>
+      <h3 class="sec">Nährstoffe</h3>
+      <div class="scroll"><table class="t"><tr><th>Nährstoff</th><th>Portion</th><th>Tag (NNR 2023)</th><th>%</th></tr>
+        ${r.naehrstoffe.map(n=>`<tr>${n.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>
+      ${r.hinweise?`<h3 class="sec">Hinweise</h3>${liste(r.hinweise)}`:""}
+      ${r.quellen?`<h3 class="sec">Quellen</h3><ul class="plain">${r.quellen.map(q=>`<li><a href="${esc(q[1])}" target="_blank" rel="noopener">${esc(q[0])}</a></li>`).join("")}</ul>`:""}
+    </div></details>
+    <label class="rz-pick"><input type="checkbox" data-rezsel="${esc(r.id)}" ${sel?"checked":""}><span>Auf die Einkaufsliste</span></label></article>`;
+}
+function viewRezepte(){
+  const kopf = `<h2>Rezepte</h2><p class="lead">Antippen zum Aufklappen. Angehakte Rezepte landen mit ihren Zutaten auf der Einkaufsliste.</p>`;
+  if(!REZEPTE) return kopf + `<p class="meta">Rezepte werden geladen …</p>`;
+  const f = rezGet(), items = einkaufItems(f.sel), offen = items.filter(i=>!f.got.includes(i.key)).length;
+  return `${kopf}<div class="rz-layout">
+    <div>${[...REZEPTE].reverse().map(r=>rezKarte(r, f.sel.includes(r.id))).join("") || '<p class="meta">Noch keine Rezepte.</p>'}</div>
+    <aside class="card rz-side"><details data-rezside ${f.side?"open":""}><summary>🛒 Einkaufsliste <span class="pill ${offen?"":"mute"}">${offen} offen</span></summary>
+      ${items.length ? items.map(i=>`<label class="step ${f.got.includes(i.key)?"done":""}"><input type="checkbox" data-rezgot="${esc(i.key)}" ${f.got.includes(i.key)?"checked":""}><span>${esc(i.name)}<span class="dtl">${esc(i.mengen.join(" + "))}</span></span></label>`).join("") : '<p class="meta" style="margin-top:10px">Noch leer. Hake ein Rezept an.</p>'}
+    </details></aside></div>`;
+}
+document.addEventListener("toggle", e=>{
+  const d = e.target;
+  if(d.dataset?.rez) d.open ? rezOpen.add(d.dataset.rez) : rezOpen.delete(d.dataset.rez);
+  if(d.dataset?.rezside!==undefined){ const f = rezGet(); f.side = d.open; store.set("rez", f); }
+}, true);
+document.addEventListener("change", e=>{
+  const id = e.target.dataset?.rezsel, k = e.target.dataset?.rezgot; if(!id && !k) return;
+  const f = rezGet(), set = new Set(id ? f.sel : f.got);
+  e.target.checked ? set.add(id||k) : set.delete(id||k);
+  if(id){ f.sel = [...set]; const da = new Set(einkaufItems(f.sel).map(i=>i.key));
+    /* Neu angehakte Zutaten sind wieder offen, nicht mehr benötigte Haken fallen weg */
+    const neu = e.target.checked ? einkaufItems([id]).map(i=>i.key) : [];
+    f.got = f.got.filter(x=>da.has(x) && !neu.includes(x)); }
+  else f.got = [...set];
+  rezSave(f); render();
 });
 
 function currentPhase(){
@@ -798,7 +904,7 @@ function viewPersonen(){
       ${p.email?`<div class="lbl">E-Mail</div><p class="mail">${esc(p.email)}</p>`:""}
       ${p.notiz?`<div class="lbl">Notiz</div><p>${esc(p.notiz)}</p>`:""}</article>`).join("")}</div>`).join("")}`;
 }
-const VIEWS = {lebensmittel:viewLebensmittel,food:viewFood,wissen:viewWissen,personen:viewPersonen,daily:viewDaily,arzt:viewArzt,uebersicht:viewUebersicht,symptome:viewSymptome,supplemente:viewSupp,plan:viewPlan,todo:viewTodo,einkauf:viewEinkauf,werte:viewWerte,recherche:viewRecherche};
+const VIEWS = {rezepte:viewRezepte,lebensmittel:viewLebensmittel,food:viewFood,wissen:viewWissen,personen:viewPersonen,daily:viewDaily,arzt:viewArzt,uebersicht:viewUebersicht,symptome:viewSymptome,supplemente:viewSupp,plan:viewPlan,todo:viewTodo,einkauf:viewEinkauf,werte:viewWerte,recherche:viewRecherche};
 function render(){
   if(!VIEWS[tab]) tab="uebersicht";
   $("#sub").textContent = D.titel + " · Stand " + fmtDate(D.stand);
@@ -866,9 +972,10 @@ async function syncAll(){
     const from = logicalDate(new Date(Date.now()-30*DAY));
     const rows = await sbRpc("heal_pull", {p_from:FOOD_DAY}) || [];
     const remote = {}; let changedToday = false; const k0 = logicalDate();
-    let foodTs = 0, lmTs = 0;
+    let foodTs = 0, lmTs = 0, rezTs = 0;
     for(const r of rows){
       if(r.day===LM_DAY){ lmTs = Date.parse(r.updated_at); if(lmMerge(r) && tab==="lebensmittel" && !document.activeElement?.closest("#view")) render(); continue; }
+      if(r.day===REZ_DAY){ rezTs = Date.parse(r.updated_at); if(rezMerge(r) && tab==="rezepte") render(); continue; }
       if(r.day===FOOD_DAY){ foodTs = Date.parse(r.updated_at); if(foodMerge(r) && tab==="food" && !document.activeElement?.closest("#view")) render(); continue; }
       if(r.day<from) continue;
       remote[r.day] = Date.parse(r.updated_at);
@@ -889,6 +996,7 @@ async function syncAll(){
     if(foodGet().ts > foodTs) await foodPush();
     if(lmSeed() && tab==="lebensmittel" && !document.activeElement?.closest("#view")) render();
     if(lmGet().ts > lmTs) await lmPush();
+    if(rezGet().ts > rezTs) await rezPush();
     sbInfo = "Letzter Abgleich: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
     if(changedToday) syncReminders();
     if(tab==="daily") render();
@@ -1002,6 +1110,7 @@ async function tick(){
 function startApp(){
   $("#lock").hidden = true; $("#app").hidden = false; render();
   if(started) return; started = true;
+  loadRezepte();
   dailyHousekeeping(); lastDay = logicalDate();
   if(!SB() && foodSeed()) render();
   if(!SB() && lmSeed()) render();
