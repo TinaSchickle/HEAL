@@ -281,7 +281,7 @@ const LM_NUM = [["jod","Jod","µg / 100 g"],["eisen","Eisen","mg / 100 g"],["mag
 const LM_JN = [["entz","Entzündungs&shy;hemmend"],["verdaulich","Leicht verdaulich"],["darm","Darm&shy;freundlich"],["leber","Leber&shy;freundlich"],["antiviral","Antiviral"]];
 const lmGet = () => { const f = store.get("lm", null) || {}; return {ts:f.ts||0, seed:f.seed||0, rows:f.rows||[]}; };
 /* Geprüfte Einträge. Nährstoffe: Bundeslebensmittelschlüssel 4.0 (Max Rubner-Institut, CC BY 4.0). Bei neuen Einträgen version erhöhen. */
-const LM_SEED = {version:2, rows:[
+const LM_SEED = {version:3, rows:[
   {v:1, name:"Fenchel", jod:"1", eisen:"0,73", magnesium:"12", zink:"0,22", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"",
    note:"Knolle roh, Werte aus BLS 4.0 (G430100, Max Rubner-Institut). Gegart leicht verdaulich, roh FODMAP-arm bis ca. 75 g. Antiviral: keine Humanstudien gefunden. Samen/Tee enthalten Estragol: ganze Samen statt Pulver."},
   {v:2, name:"Pak Choi", jod:"0,3", eisen:"0,63", magnesium:"21", zink:"0,28", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"",
@@ -291,7 +291,31 @@ const LM_SEED = {version:2, rows:[
   {v:2, name:"Knoblauch", jod:"2,5", eisen:"0,70", magnesium:"16", zink:"0,88", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"",
    note:"Roh, BLS 4.0 (G490100). Übliche Portion nur wenige Gramm. FODMAP-reich. Entzündung/Leber: Studien mit Präparaten. Erkältung: nur eine Studie, Belege unzureichend."},
   {v:2, name:"Lauch", jod:"1", eisen:"0,40", magnesium:"7", zink:"0,20", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"",
-   note:"Roh, BLS 4.0 (G470100). Grüne Blätter verträglicher, weißer Teil FODMAP-reich."}
+   note:"Roh, BLS 4.0 (G470100). Grüne Blätter verträglicher, weißer Teil FODMAP-reich."},
+  {v:3, name:"Petersilienwurzel", art:"Wurzelgemüse", jod:"0,4", eisen:"0,85", magnesium:"26", zink:"0,64", entz:"teils", verdaulich:"", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G670100). Verdaulichkeit nicht geprüft."},
+  {v:3, name:"Rote Bete", art:"Wurzelgemüse", jod:"0,4", eisen:"0,40", magnesium:"24", zink:"0,31", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G613100). FODMAP-arm nur in kleiner Portion (Angaben schwanken)."},
+  {v:3, name:"Pastinake", art:"Wurzelgemüse", jod:"1,9", eisen:"0,65", magnesium:"32", zink:"0,64", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G640100). Gegart."},
+  {v:3, name:"Ingwer", art:"Wurzelgemüse", jod:"0,4", eisen:"0,90", magnesium:"33", zink:"0,33", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (R211200). Übliche Portion nur wenige Gramm. FODMAP-arm."},
+  {v:3, name:"Schwarzwurzel", art:"Wurzelgemüse", jod:"1,9", eisen:"3,3", magnesium:"23", zink:"0,22", entz:"teils", verdaulich:"teils", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G650100). Eisenreich. Enthält Inulin, kann blähen."},
+  {v:3, name:"Zucchini", art:"", jod:"2,6", eisen:"0,40", magnesium:"29", zink:"0,24", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G582100). Bitter schmeckende Zucchini wegwerfen (giftig)."},
+  {v:3, name:"Gurke", art:"", jod:"2", eisen:"0,23", magnesium:"12", zink:"0,12", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G520100)."},
+  {v:3, name:"Paprika", art:"", jod:"3", eisen:"0,38", magnesium:"14", zink:"0,19", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G543100). Werte für rote Paprika. Roh und mit Haut schwerer verdaulich."},
+  {v:3, name:"Aubergine", art:"", jod:"0,8", eisen:"0,20", magnesium:"13", zink:"0,11", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G510100). Gegart essen."},
+  {v:3, name:"Artischocke", art:"", jod:"4", eisen:"1,5", magnesium:"26", zink:"0,47", entz:"teils", verdaulich:"nein", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G410100). FODMAP-reich. Leber: Studien mit Extrakt, nicht mit dem Gemüse. Bei Gallensteinen erst ärztlich klären."},
+  {v:3, name:"Spargel", art:"", jod:"7", eisen:"0,40", magnesium:"11", zink:"0,41", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G450100). FODMAP-reich."},
+  {v:3, name:"Frühlingszwiebel", art:"", jod:"1", eisen:"1,7", magnesium:"16", zink:"0,18", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G482100). Grüner Teil verträglicher, Knolle FODMAP-reich."},
+  {v:3, name:"Hokkaido", art:"", jod:"1,4", eisen:"0,49", magnesium:"17", zink:"0,28", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G581000). Gegart."},
+  {v:3, name:"Kartoffel", art:"", jod:"3,4", eisen:"0,89", magnesium:"22", zink:"0,42", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (K110100). Geschält. Grüne Stellen und Keime entfernen."},
+  {v:3, name:"Süßkartoffel", art:"", jod:"2,4", eisen:"0,66", magnesium:"18", zink:"0,23", entz:"teils", verdaulich:"teils", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (K420100). Gegart."},
+  {v:3, name:"Mais", art:"", jod:"0", eisen:"0,40", magnesium:"27", zink:"0,65", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G570100). Zuckermais."},
+  {v:3, name:"Grüne Bohnen", art:"", jod:"2", eisen:"0,78", magnesium:"24", zink:"0,32", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G710100). Nie roh essen (Phasin)."},
+  {v:3, name:"Brechbohnen", art:"", jod:"2", eisen:"0,78", magnesium:"24", zink:"0,32", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G710100). Wie grüne Bohnen. Nie roh essen (Phasin)."},
+  {v:3, name:"Zuckerschoten", art:"", jod:"2", eisen:"0,50", magnesium:"14", zink:"0,26", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G761100). FODMAP-Angaben widersprüchlich."},
+  {v:3, name:"Erbsen", art:"", jod:"4,2", eisen:"1,5", magnesium:"40", zink:"1,1", entz:"teils", verdaulich:"teils", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G760100). Können blähen."},
+  {v:3, name:"Edamame", art:"", jod:"4", eisen:"3,6", magnesium:"65", zink:"0,99", entz:"teils", verdaulich:"teils", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G750100). Eisen- und magnesiumreich. Immer garen. Soja in normalen Mengen, keine Isoflavon-Präparate."},
+  {v:3, name:"Mukimame", art:"", jod:"4", eisen:"3,6", magnesium:"65", zink:"0,99", entz:"teils", verdaulich:"teils", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G750100). Ausgelöste Edamame, gleiche Werte. Immer garen."},
+  {v:3, name:"Tomate", art:"", jod:"2", eisen:"0,20", magnesium:"12", zink:"0,14", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G561100). Kann bei Reflux reizen."},
+  {v:3, name:"Spinat", art:"", jod:"4", eisen:"2,1", magnesium:"68", zink:"0,72", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G211100). Eisen- und magnesiumreich, Oxalat bremst die Aufnahme."}
 ]};
 const LM_GROUPS = [["gemuese","Gemüse"]]; /* später z. B. ["obst","Obst"] */
 const lmGroup = r => LM_GROUPS.some(([k])=>k===r.gruppe) ? r.gruppe : "gemuese";
@@ -320,7 +344,7 @@ function viewLebensmittel(){
   const zeile = r => `<tr><td><textarea rows="1" aria-label="Lebensmittel" ${attr(r,"name")}>${esc(r.name)}</textarea></td>
     ${LM_NUM.map(([k,l])=>`<td class="num"><input inputmode="decimal" aria-label="${l} in ${esc(r.name)}" value="${esc(r[k])}" ${attr(r,k)}></td>`).join("")}
     ${LM_JN.map(([k,l])=>`<td class="jn"><select aria-label="${l}: ${esc(r.name)}" ${attr(r,k)}>${["","ja","teils","nein"].map(o=>`<option value="${o}" ${(r[k]||"")===o?"selected":""}>${o||"–"}</option>`).join("")}</select></td>`).join("")}
-    <td class="note"><textarea rows="1" aria-label="Notizen zu ${esc(r.name)}" placeholder="Notiz" ${attr(r,"note")}>${esc(r.note)}</textarea></td>
+    <td class="note">${r.art?`<b>${esc(r.art)}</b>`:""}<textarea rows="1" aria-label="Notizen zu ${esc(r.name)}" placeholder="Notiz" ${attr(r,"note")}>${esc(r.note)}</textarea></td>
     <td class="del"><button type="button" class="food-del" aria-label="${esc(r.name)} löschen" data-lmdel="${esc(r.id)}">×</button></td></tr>`;
   return `<h2>Lebensmittel</h2><p class="lead">Lebensmittel nach meinen Kriterien, Nährstoffe je 100 g. Antippen zum Ändern, alles wird automatisch gespeichert. Die Tabelle lässt sich seitlich wischen.</p>
   <p class="meta" style="margin-bottom:12px">teils = teilweise oder nur schwach belegt · – = nicht bewertet</p>
