@@ -281,7 +281,7 @@ const LM_NUM = [["jod","Jod","µg / 100 g"],["eisen","Eisen","mg / 100 g"],["mag
 const LM_JN = [["entz","Entzündungs&shy;hemmend"],["verdaulich","Leicht verdaulich"],["darm","Darm&shy;freundlich"],["leber","Leber&shy;freundlich"],["antiviral","Antiviral"]];
 const lmGet = () => { const f = store.get("lm", null) || {}; return {ts:f.ts||0, seed:f.seed||0, rows:f.rows||[]}; };
 /* Geprüfte Einträge. Nährstoffe: Bundeslebensmittelschlüssel 4.0 (Max Rubner-Institut, CC BY 4.0). Bei neuen Einträgen version erhöhen. */
-const LM_SEED = {version:6, rows:[
+const LM_SEED = {version:7, rows:[
   {v:1, name:"Fenchel", jod:"1", eisen:"0,73", magnesium:"12", zink:"0,22", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"",
    note:"Knolle roh, Werte aus BLS 4.0 (G430100, Max Rubner-Institut). Gegart leicht verdaulich, roh FODMAP-arm bis ca. 75 g. Antiviral: keine Humanstudien gefunden. Samen/Tee enthalten Estragol: ganze Samen statt Pulver."},
   {v:2, name:"Pak Choi", jod:"0,3", eisen:"0,63", magnesium:"21", zink:"0,28", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"",
@@ -327,11 +327,28 @@ const LM_SEED = {version:6, rows:[
   {v:5, name:"Brokkolisprossen", gruppe:"kraeuter", jod:"", eisen:"", magnesium:"", zink:"", entz:"teils", verdaulich:"", darm:"", leber:"teils", antiviral:"", note:"Kein BLS-Eintrag, Nährwerte offen. Studie 12 Wochen (Sprossengetränk, Frauen): kein Effekt auf TSH. BfR: Sprossen am besten gut erhitzt, roh gründlich waschen."},
   {v:5, name:"Schnittlauch", gruppe:"kraeuter", jod:"4,2", eisen:"0,90", magnesium:"21", zink:"0,34", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G081100). Übliche Portion nur wenige Gramm. Grünes Lauchgewächs, gut verträglich."},
   {v:6, name:"Banane", gruppe:"obst", jod:"3", eisen:"0,40", magnesium:"28", zink:"0,18", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F503100). Ca. 14 g Zucker. Fest ist sie FODMAP-ärmer als sehr reif."},
-  {v:6, name:"Wilde Blaubeere", gruppe:"obst", jod:"2", eisen:"0,71", magnesium:"6", zink:"0,14", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F304100, Heidelbeere). Ca. 10 g Zucker. Entzündung beim Menschen uneinheitlich, antiviral und Leber nur Labor/Tier."},
+  {v:6, name:"Wilde Blaubeere", gruppe:"beeren", jod:"2", eisen:"0,71", magnesium:"6", zink:"0,14", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F304100, Heidelbeere). Ca. 10 g Zucker. Entzündung beim Menschen uneinheitlich, antiviral und Leber nur Labor/Tier."},
   {v:6, name:"Orange", gruppe:"obst", jod:"1", eisen:"0,18", magnesium:"11", zink:"0,08", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F603100). Viel Vitamin C (62 mg): hilft bei der Eisenaufnahme. Säure kann bei Reflux reizen."},
-  {v:6, name:"Mandarine", gruppe:"obst", jod:"0,8", eisen:"0,16", magnesium:"11", zink:"0,07", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F606100). Vitamin C 30 mg. Säure kann bei Reflux reizen."}
+  {v:6, name:"Mandarine", gruppe:"obst", jod:"0,8", eisen:"0,16", magnesium:"11", zink:"0,07", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F606100). Vitamin C 30 mg. Säure kann bei Reflux reizen."},
+  {v:7, name:"Avocado", gruppe:"gemuese", jod:"3", eisen:"0,44", magnesium:"25", zink:"0,64", entz:"teils", verdaulich:"teils", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F502100). Größere Portionen können blähen."},
+  {v:7, name:"Kiwi", gruppe:"obst", jod:"0,8", eisen:"0,20", magnesium:"14", zink:"0,09", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F514100). Vitamin C 71 mg. Studien: hilft bei Verstopfung."},
+  {v:7, name:"Kaki", gruppe:"obst", jod:"", eisen:"0,37", magnesium:"8", zink:"0,07", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F507100). Ca. 14 g Zucker. Jod: kein Wert im BLS."},
+  {v:7, name:"Passionsfrucht", gruppe:"obst", jod:"", eisen:"0,76", magnesium:"11", zink:"0,39", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F508100). Jod: kein Wert im BLS."},
+  {v:7, name:"Mango", gruppe:"obst", jod:"2,8", eisen:"0,65", magnesium:"15", zink:"0,11", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F516100). FODMAP-reich (Fruktose)."},
+  {v:7, name:"Papaya", gruppe:"obst", jod:"0,1", eisen:"0,22", magnesium:"17", zink:"0,23", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F517100). Vitamin C 80 mg."},
+  {v:7, name:"Ananas", gruppe:"obst", jod:"2,4", eisen:"0,28", magnesium:"13", zink:"0,10", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F501100). Vitamin C 53 mg."},
+  {v:7, name:"Apfel", gruppe:"obst", jod:"2", eisen:"0,10", magnesium:"5", zink:"0,03", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F110100). FODMAP-reich, gekocht oft verträglicher."},
+  {v:7, name:"Birne", gruppe:"obst", jod:"1", eisen:"0,10", magnesium:"6", zink:"0,11", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F130100). FODMAP-reich."},
+  {v:7, name:"Traube", gruppe:"obst", jod:"", eisen:"0,45", magnesium:"7", zink:"0,05", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F310100). Ca. 12 bis 18 g Zucker. Jod: unter der Messgrenze."},
+  {v:7, name:"Honigmelone", gruppe:"obst", jod:"", eisen:"0,19", magnesium:"9", zink:"0,10", entz:"teils", verdaulich:"teils", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F533100). Jod: unter der Messgrenze."},
+  {v:7, name:"Pfirsich", gruppe:"obst", jod:"", eisen:"0,28", magnesium:"9", zink:"0,13", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F203100). FODMAP-reich. Jod: unter der Messgrenze."},
+  {v:7, name:"Pflaume", gruppe:"obst", jod:"", eisen:"0,20", magnesium:"7", zink:"0,09", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F220100). FODMAP-reich. Jod: unter der Messgrenze."},
+  {v:7, name:"Dattel", gruppe:"obst", jod:"1", eisen:"0,63", magnesium:"51", zink:"0,26", entz:"teils", verdaulich:"nein", darm:"ja", leber:"teils", antiviral:"", note:"GETROCKNET, BLS 4.0 (F504400). Ca. 79 g Zucker je 100 g: bei Haut und Zucker aufpassen. FODMAP-reich."},
+  {v:7, name:"Erdbeeren", gruppe:"beeren", jod:"1", eisen:"0,46", magnesium:"13", zink:"0,11", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F301100). Vitamin C 57 mg."},
+  {v:7, name:"Cranberries", gruppe:"beeren", jod:"2", eisen:"0,86", magnesium:"7", zink:"0,26", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F407100, Moosbeere). Getrocknete sind meist gezuckert."},
+  {v:7, name:"Blaubeeren", gruppe:"beeren", jod:"2", eisen:"0,71", magnesium:"6", zink:"0,14", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (F304100, Heidelbeere). Gleicher Wert wie bei der wilden."}
 ]};
-const LM_GROUPS = [["gemuese","Gemüse"],["kraeuter","Kräuter"],["obst","Obst"]]; /* später z. B. ["obst","Obst"] */
+const LM_GROUPS = [["gemuese","Gemüse"],["kraeuter","Kräuter"],["obst","Obst"],["beeren","Beeren"]]; /* später z. B. ["obst","Obst"] */
 const lmGroup = r => LM_GROUPS.some(([k])=>k===r.gruppe) ? r.gruppe : "gemuese";
 /* Wie bei der Foodlist: einmal pro Version, erst nach dem Abgleich, eigene Eingaben bleiben (nur leere Felder werden gefüllt). */
 function lmSeed(){
@@ -341,6 +358,8 @@ function lmSeed(){
     if(r) Object.keys(s).forEach(k=>{ if(!r[k]) r[k]=s[k]; });
     else f.rows.push({id:"s"+v+"-"+i, gruppe:"gemuese", ...s});
   });
+  /* v7: eigene Tabelle Beeren */
+  if(f.seed<7) f.rows.forEach(r=>{ if(r.name.trim().toLowerCase()==="wilde blaubeere") r.gruppe="beeren"; });
   f.seed = LM_SEED.version; lmSave(f); return true;
 }
 function lmSave(f){ f.ts = Date.now(); store.set("lm", f); lmPush().catch(()=>{}); }
