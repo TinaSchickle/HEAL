@@ -217,15 +217,22 @@ const lastTab = {planning:"uebersicht", doing:"daily"};
 /* Foodlist: eigene Einträge, lokal gespeichert und über Supabase abgeglichen (eine Sonderzeile mit Datum 1900-01-01). Neuere Änderung gewinnt. */
 const FOOD_CATS = [["super","Super Dos"],["do","Dos"],["neutral","Neutral"],["dont","Don'ts"]];
 const FOOD_DAY = "1900-01-01";
-const foodGet = () => { const f = store.get("food", null) || {}; const c = f.cats || {}; return {ts:f.ts||0, cats:Object.fromEntries(FOOD_CATS.map(([k])=>[k, c[k]||[]]))}; };
+const foodGet = () => { const f = store.get("food", null) || {}; const c = f.cats || {}; return {ts:f.ts||0, seed:f.seed||0, cats:Object.fromEntries(FOOD_CATS.map(([k])=>[k, c[k]||[]]))}; };
 function foodSave(f){ f.ts = Date.now(); store.set("food", f); foodPush().catch(()=>{}); }
 async function foodPush(){
   const f = foodGet(); if(!SB() || !f.ts) return;
-  await sbRpc("heal_push", {p_rows:[{day:FOOD_DAY, checked:[JSON.stringify(f.cats)], plan:[], updated_at:new Date(f.ts).toISOString()}]});
+  await sbRpc("heal_push", {p_rows:[{day:FOOD_DAY, checked:[JSON.stringify(f.cats), String(f.seed)], plan:[], updated_at:new Date(f.ts).toISOString()}]});
 }
 function foodMerge(row){
   const ts = Date.parse(row.updated_at); if(!(ts > foodGet().ts)) return false;
-  try{ store.set("food", {ts, cats:JSON.parse(row.checked[0])}); return true; }catch{ return false; }
+  try{ store.set("food", {ts, seed:Number(row.checked[1])||0, cats:JSON.parse(row.checked[0])}); return true; }catch{ return false; }
+}
+/* Vorbefüllung aus den Daten (D.food): einmal pro Version, erst nach dem Abgleich, eigene Einträge bleiben, Gelöschtes kommt nicht wieder. */
+function foodSeed(){
+  const v = (D.food && D.food.version) || 0, f = foodGet(); if(!v || f.seed>=v) return false;
+  const have = new Set(Object.values(f.cats).flat().map(r=>r.name.trim().toLowerCase()));
+  FOOD_CATS.forEach(([k])=>(D.food.cats[k]||[]).forEach(([name,note],i)=>{ if(!have.has(name.toLowerCase())) f.cats[k].push({id:"v"+v+k+i, name, note}); }));
+  f.seed = v; foodSave(f); return true;
 }
 function viewFood(){
   const f = foodGet();
@@ -718,6 +725,7 @@ async function syncAll(){
       if(remote[k]===undefined || lts>remote[k]){ if(!lts) store.set("dailyts:"+k, Date.now()); push.push(k); }
     }
     await sbPush(push);
+    if(foodSeed() && tab==="food" && !document.activeElement?.closest("#view")) render();
     if(foodGet().ts > foodTs) await foodPush();
     sbInfo = "Letzter Abgleich: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
     if(changedToday) syncReminders();
@@ -833,6 +841,7 @@ function startApp(){
   $("#lock").hidden = true; $("#app").hidden = false; render();
   if(started) return; started = true;
   dailyHousekeeping(); lastDay = logicalDate();
+  if(!SB() && foodSeed()) render();
   refreshPerm().then(async ()=>{
     const ln = LN(); if(ln && remPerm==="granted"){ try{ await ln.createChannel({id:"heal-reminder", name:"Erinnerungen Daily Plan", importance:4}); }catch{} }
     await syncReminders(); tick(); syncAll();
