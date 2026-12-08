@@ -2,7 +2,7 @@
  "rezepte": [
   {
    "id": "2026-12-08-fenchel-leber",
-   "titel": "Fenchel-Kartoffel-Stampf mit Rinderleber und weichem Ei",
+   "titel": "1. Fenchel-Kartoffel-Stampf mit Rinderleber und weichem Ei",
    "zeit": "ca. 35 Min",
    "portionen": 1,
    "kcal": 621,
@@ -175,7 +175,7 @@
   },
   {
    "id": "2026-12-08-orangen-lachs",
-   "titel": "Orangen-Lachs aus dem Päckchen mit Hokkaido-Liebstöckel-Stampf",
+   "titel": "2. Orangen-Lachs aus dem Päckchen mit Hokkaido-Liebstöckel-Stampf",
    "zeit": "ca. 35 Min",
    "portionen": 1,
    "kcal": 622,
@@ -329,6 +329,174 @@
     [
      "Selen bei Hashimoto (Meta-Analyse)",
      "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10951571/"
+    ]
+   ]
+  },
+  {
+   "id": "2026-12-08-linsen-pastinake",
+   "titel": "3. Linsen-Bandnudeln in Pastinaken-Liebstöckel-Soße mit Kürbiskernen",
+   "zeit": "ca. 40 Min (plus 30 Min Teigruhe)",
+   "portionen": 1,
+   "kcal": 579,
+   "haupt": [
+    {
+     "name": "Rote Linsen",
+     "art": "beilage"
+    },
+    {
+     "name": "Pastinake",
+     "art": "gemuese"
+    },
+    {
+     "name": "Ei",
+     "art": "ei"
+    },
+    {
+     "name": "Rohmilch",
+     "art": "milch"
+    }
+   ],
+   "zutaten": [
+    {
+     "name": "Rote Linsen (geschält)",
+     "menge": "35 g"
+    },
+    {
+     "name": "Dinkelmehl Type 630",
+     "menge": "45 g"
+    },
+    {
+     "name": "Ei (ca. 55 g)",
+     "menge": "1"
+    },
+    {
+     "name": "Pastinake",
+     "menge": "150 g"
+    },
+    {
+     "name": "Rohmilch",
+     "menge": "60 g"
+    },
+    {
+     "name": "Kürbiskerne",
+     "menge": "8 g"
+    },
+    {
+     "name": "Olivenöl",
+     "menge": "10 g"
+    },
+    {
+     "name": "Salz, Liebstöckel (frisch oder getrocknet), Muskat, Wasser",
+     "vorrat": true
+    }
+   ],
+   "schritte": [
+    "Die Linsen im Mixer fein mahlen. Mit Mehl, Ei und 1 Prise Salz in der Kenwood mit dem Knethaken etwa 5 Minuten kneten, bei Bedarf 1 TL Wasser zugeben. Abgedeckt 30 Minuten ruhen lassen.",
+    "Die Pastinake schälen, braune Stellen großzügig wegschneiden und klein würfeln.",
+    "Mit der Milch, etwa 80 ml Wasser und Salz in der Kochfunktion bei 100 °C auf niedriger Rührstufe 15 Minuten weich garen.",
+    "Mit Olivenöl, Liebstöckel und Muskat im Mixer cremig pürieren.",
+    "Den Teig mit dem Pasta-Aufsatz zu Bandnudeln ausrollen und schneiden.",
+    "In Salzwasser 4–5 Minuten gut durchkochen. Den Teig nicht roh probieren.",
+    "Die Kürbiskerne ohne Fett kurz anrösten. Die Nudeln mit der Soße und etwas Kochwasser mischen und die Kerne darüberstreuen."
+   ],
+   "abschnitte": [
+    {
+     "titel": "Warum gut",
+     "punkte": [
+      "Leber: Das Gericht ist eiweißreich und arm an gesättigten Fetten; dass diese Zutaten die Leber gezielt unterstützen, ist nicht belegt.",
+      "Darm: Rund 12 g Ballaststoffe; Pastinake gilt in üblicher Portion als FODMAP-arm (nur Sekundärquelle, und die 150 g liegen über den dort genannten 75 g).",
+      "Schilddrüse: Ei und Milch liefern Jod, Ei und Linsen etwas Selen; eine Wirkung des Gerichts auf Schilddrüsenwerte ist nicht belegt."
+     ]
+    },
+    {
+     "titel": "Worauf achten",
+     "punkte": [
+      "Blähungen: Rote Linsen enthalten Galacto-Oligosaccharide. Bei Empfindlichkeit den Teig mit Sauerteig über Nacht führen. Für Phytat ist der Abbau beschrieben, für diese Zuckerstoffe in genau dieser Pasta gibt es keinen gefundenen Beleg.",
+      "Furocumarine: Pastinaken enthalten diese lichtsensibilisierenden Stoffe, deshalb nur einwandfreie Wurzeln verwenden. Für Liebstöckel in Gewürzmengen wurden keine Messwerte gefunden."
+     ]
+    }
+   ],
+   "makros": [
+    {
+     "name": "Protein",
+     "g": 27.9,
+     "ep": 19,
+     "ziel": "15–20"
+    },
+    {
+     "name": "Fett",
+     "g": 24.3,
+     "ep": 38,
+     "ziel": "30–40"
+    },
+    {
+     "name": "Kohlenhydrate",
+     "g": 56.2,
+     "ep": 43,
+     "ziel": "40–55"
+    }
+   ],
+   "gesaettigt": {
+    "g": 5.7,
+    "ep": 9
+   },
+   "ballaststoffe": 11.8,
+   "naehrstoffe": [
+    [
+     "Vitamin D",
+     "1,4 µg",
+     "10 µg",
+     "14"
+    ],
+    [
+     "Vitamin A",
+     "113,5 µg RE",
+     "700 µg RE",
+     "16"
+    ],
+    [
+     "Jod",
+     "45,0 µg",
+     "150 µg",
+     "30"
+    ],
+    [
+     "Selen",
+     "16,4 µg",
+     "75 µg",
+     "22"
+    ],
+    [
+     "Eisen",
+     "4,4 mg",
+     "15 mg",
+     "29"
+    ],
+    [
+     "Magnesium",
+     "112,4 mg",
+     "300 mg",
+     "37"
+    ]
+   ],
+   "hinweise": [
+    "Olivenöl statt Butter, weil damit die gesättigten Fette unter 10 E% bleiben.",
+    "Die Werte stammen aus der norwegischen Tabelle, mit deren Dinkelmehl (Type nicht angegeben) und Bio-Vollmilch als Ersatz für 630er Mehl und Rohmilch. Der Jodgehalt von Milch und Ei kann deutlich niedriger sein.",
+    "Im Winter nennt NNR bei wenig Sonne 20 µg Vitamin D, davon deckt die Portion 7 %.",
+    "Abstand von Milch und ballaststoffreichem Essen zu Medikamenten ärztlich klären."
+   ],
+   "quellen": [
+    [
+     "Pastinake und FODMAP (Sekundärquelle)",
+     "https://biologyinsights.com/is-parsnip-low-fodmap-portions-nutrition-more/"
+    ],
+    [
+     "Sauerteig in der Pastaherstellung (Übersicht)",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC6517888/"
+    ],
+    [
+     "Furocumarine in Sellerie und Pastinaken",
+     "https://pubmed.ncbi.nlm.nih.gov/11501915/"
     ]
    ]
   }
