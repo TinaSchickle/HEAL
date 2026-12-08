@@ -155,6 +155,19 @@ table.food th:first-child{width:40%} table.food th:last-child{width:34px}
 .food-add input{border-color:var(--line);min-width:0}
 .food-add button{font:600 .85rem var(--body);border:0;border-radius:8px;padding:6px 14px;background:var(--accent);color:var(--bg);cursor:pointer;white-space:nowrap}
 .card.f-super{border-top:5px solid var(--good)} .card.f-do{border-top:5px solid var(--lab)} .card.f-neutral{border-top:5px solid var(--muted)} .card.f-dont{border-top:5px solid var(--bad)}
+/* Lebensmittel: breite Tabelle, seitlich wischbar, Name bleibt stehen */
+.lm-wrap{overflow-x:auto}
+table.lm{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px}
+table.lm th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 4px;vertical-align:bottom;border-bottom:1px solid var(--line)}
+table.lm th small{display:block;text-transform:none;letter-spacing:0;font-weight:400}
+table.lm td{padding:4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.lm th:first-child,table.lm td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);width:150px;min-width:130px}
+table.lm .num{width:76px} table.lm .jn{width:104px} table.lm .note{min-width:200px} table.lm .del{width:34px}
+.lm textarea{font:inherit;font-size:.9rem;width:100%;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;resize:none;field-sizing:content;min-height:2em;display:block}
+.lm textarea:hover,.lm textarea:focus{border-color:var(--line)}
+.lm input,.lm select{font:inherit;font-size:.9rem;width:100%;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.lm select option{background:var(--surface);color:var(--ink)}
+.lm-empty{color:var(--muted);font-size:.9rem;padding:14px 4px}
 .foot{margin-top:40px;color:var(--muted);font-size:.8rem}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
 </style>
@@ -208,7 +221,7 @@ const ratePill = (normen, v) => { const [t,c] = rate(normen, v); return `<span c
 
 const done = new Set(store.get("done", []));
 let tab = (location.hash||"#uebersicht").slice(1);
-const DOING = [["daily","Daily Plan"],["food","Foodlist"]];
+const DOING = [["daily","Daily Plan"],["food","Foodlist"],["lebensmittel","Lebensmittel"]];
 const PLANNING = [["uebersicht","Übersicht"],["symptome","Symptome"],["supplemente","Supplemente"],["plan","Mein Plan"],["todo","To-do"],["einkauf","Einkaufsliste"],["arzt","Arzt"],["werte","Werte"],["recherche","Recherche"],["wissen","Wissensbasis"],["personen","Personen"]];
 const AREAS = {planning:["Planning",PLANNING], doing:["Doing",DOING]};
 const areaOf = t => DOING.some(([id])=>id===t) ? "doing" : "planning";
@@ -260,6 +273,55 @@ document.addEventListener("click", e=>{
   const k = b.dataset.fooddel, f = foodGet(), r = f.cats[k].find(x=>x.id===b.dataset.id); if(!r) return;
   if(!confirm(`„${r.name}“ löschen?`)) return;
   f.cats[k] = f.cats[k].filter(x=>x!==r); foodSave(f); render();
+});
+
+/* Lebensmittel: Bewertungstabelle. Wie die Foodlist lokal gespeichert und abgeglichen, eigene Sonderzeile (1900-01-02). */
+const LM_DAY = "1900-01-02";
+const LM_NUM = [["jod","Jod","µg / 100 g"],["eisen","Eisen","mg / 100 g"],["magnesium","Magnesium","mg / 100 g"],["zink","Zink","mg / 100 g"]];
+const LM_JN = [["entz","Entzündungs&shy;hemmend"],["verdaulich","Leicht verdaulich"],["darm","Darm&shy;freundlich"],["leber","Leber&shy;freundlich"],["antiviral","Antiviral"]];
+const lmGet = () => { const f = store.get("lm", null) || {}; return {ts:f.ts||0, rows:f.rows||[]}; };
+function lmSave(f){ f.ts = Date.now(); store.set("lm", f); lmPush().catch(()=>{}); }
+async function lmPush(){
+  const f = lmGet(); if(!SB() || !f.ts) return;
+  await sbRpc("heal_push", {p_rows:[{day:LM_DAY, checked:[JSON.stringify(f.rows)], plan:[], updated_at:new Date(f.ts).toISOString()}]});
+}
+function lmMerge(row){
+  const ts = Date.parse(row.updated_at); if(!(ts > lmGet().ts)) return false;
+  try{ store.set("lm", {ts, rows:JSON.parse(row.checked[0])}); return true; }catch{ return false; }
+}
+function viewLebensmittel(){
+  const f = lmGet();
+  const attr = (r,k) => `data-lm="${esc(r.id)}" data-f="${k}"`;
+  const zeile = r => `<tr><td><textarea rows="1" aria-label="Lebensmittel" ${attr(r,"name")}>${esc(r.name)}</textarea></td>
+    ${LM_NUM.map(([k,l])=>`<td class="num"><input inputmode="decimal" aria-label="${l} in ${esc(r.name)}" value="${esc(r[k])}" ${attr(r,k)}></td>`).join("")}
+    ${LM_JN.map(([k,l])=>`<td class="jn"><select aria-label="${l}: ${esc(r.name)}" ${attr(r,k)}>${["","ja","teils","nein"].map(o=>`<option value="${o}" ${(r[k]||"")===o?"selected":""}>${o||"–"}</option>`).join("")}</select></td>`).join("")}
+    <td class="note"><textarea rows="1" aria-label="Notizen zu ${esc(r.name)}" placeholder="Notiz" ${attr(r,"note")}>${esc(r.note)}</textarea></td>
+    <td class="del"><button type="button" class="food-del" aria-label="${esc(r.name)} löschen" data-lmdel="${esc(r.id)}">×</button></td></tr>`;
+  return `<h2>Lebensmittel</h2><p class="lead">Lebensmittel nach meinen Kriterien, Nährstoffe je 100 g. Antippen zum Ändern, alles wird automatisch gespeichert. Die Tabelle lässt sich seitlich wischen.</p>
+  <section class="card"><div class="lm-wrap"><table class="lm">
+    <tr><th>Lebensmittel</th>${LM_NUM.map(([,l,u])=>`<th class="num">${l}<small>${u}</small></th>`).join("")}${LM_JN.map(([,l])=>`<th class="jn">${l}</th>`).join("")}<th class="note">Notizen</th><th class="del"></th></tr>
+    ${f.rows.map(zeile).join("")}</table></div>
+    ${f.rows.length?"":`<p class="lm-empty">Noch keine Einträge.</p>`}
+    <form class="food-add" data-lmadd><input name="name" placeholder="Neues Lebensmittel" aria-label="Neues Lebensmittel" autocomplete="off"><button type="submit">Dazu</button></form></section>`;
+}
+document.addEventListener("submit", e=>{
+  if(e.target.dataset?.lmadd===undefined) return;
+  e.preventDefault();
+  const name = e.target.elements.name.value.trim(); if(!name) return;
+  const f = lmGet(); f.rows.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), name, note:""}); lmSave(f); render();
+  const inp = document.querySelector("[data-lmadd] input"); if(inp) inp.focus();
+});
+document.addEventListener("input", e=>{
+  const id = e.target.dataset?.lm; if(!id) return;
+  const f = lmGet(), r = f.rows.find(x=>x.id===id); if(!r) return;
+  r[e.target.dataset.f] = e.target.value; f.ts = Date.now(); store.set("lm", f);
+});
+document.addEventListener("change", e=>{ if(e.target.dataset?.lm) lmPush().catch(()=>{}); });
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-lmdel]"); if(!b) return;
+  const f = lmGet(), r = f.rows.find(x=>x.id===b.dataset.lmdel); if(!r) return;
+  if(!confirm(`„${r.name}“ löschen?`)) return;
+  f.rows = f.rows.filter(x=>x!==r); lmSave(f); render();
 });
 
 function currentPhase(){
@@ -639,7 +701,7 @@ function viewPersonen(){
       ${p.email?`<div class="lbl">E-Mail</div><p class="mail">${esc(p.email)}</p>`:""}
       ${p.notiz?`<div class="lbl">Notiz</div><p>${esc(p.notiz)}</p>`:""}</article>`).join("")}</div>`).join("")}`;
 }
-const VIEWS = {food:viewFood,wissen:viewWissen,personen:viewPersonen,daily:viewDaily,arzt:viewArzt,uebersicht:viewUebersicht,symptome:viewSymptome,supplemente:viewSupp,plan:viewPlan,todo:viewTodo,einkauf:viewEinkauf,werte:viewWerte,recherche:viewRecherche};
+const VIEWS = {lebensmittel:viewLebensmittel,food:viewFood,wissen:viewWissen,personen:viewPersonen,daily:viewDaily,arzt:viewArzt,uebersicht:viewUebersicht,symptome:viewSymptome,supplemente:viewSupp,plan:viewPlan,todo:viewTodo,einkauf:viewEinkauf,werte:viewWerte,recherche:viewRecherche};
 function render(){
   if(!VIEWS[tab]) tab="uebersicht";
   $("#sub").textContent = D.titel + " · Stand " + fmtDate(D.stand);
@@ -707,8 +769,9 @@ async function syncAll(){
     const from = logicalDate(new Date(Date.now()-30*DAY));
     const rows = await sbRpc("heal_pull", {p_from:FOOD_DAY}) || [];
     const remote = {}; let changedToday = false; const k0 = logicalDate();
-    let foodTs = 0;
+    let foodTs = 0, lmTs = 0;
     for(const r of rows){
+      if(r.day===LM_DAY){ lmTs = Date.parse(r.updated_at); if(lmMerge(r) && tab==="lebensmittel" && !document.activeElement?.closest("#view")) render(); continue; }
       if(r.day===FOOD_DAY){ foodTs = Date.parse(r.updated_at); if(foodMerge(r) && tab==="food" && !document.activeElement?.closest("#view")) render(); continue; }
       if(r.day<from) continue;
       remote[r.day] = Date.parse(r.updated_at);
@@ -727,6 +790,7 @@ async function syncAll(){
     await sbPush(push);
     if(foodSeed() && tab==="food" && !document.activeElement?.closest("#view")) render();
     if(foodGet().ts > foodTs) await foodPush();
+    if(lmGet().ts > lmTs) await lmPush();
     sbInfo = "Letzter Abgleich: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
     if(changedToday) syncReminders();
     if(tab==="daily") render();
