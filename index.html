@@ -281,7 +281,7 @@ const LM_NUM = [["jod","Jod","µg / 100 g"],["eisen","Eisen","mg / 100 g"],["mag
 const LM_JN = [["entz","Entzündungs&shy;hemmend"],["verdaulich","Leicht verdaulich"],["darm","Darm&shy;freundlich"],["leber","Leber&shy;freundlich"],["antiviral","Antiviral"]];
 const lmGet = () => { const f = store.get("lm", null) || {}; return {ts:f.ts||0, seed:f.seed||0, rows:f.rows||[]}; };
 /* Geprüfte Einträge. Nährstoffe: Bundeslebensmittelschlüssel 4.0 (Max Rubner-Institut, CC BY 4.0). Bei neuen Einträgen version erhöhen. */
-const LM_SEED = {version:3, rows:[
+const LM_SEED = {version:4, rows:[
   {v:1, name:"Fenchel", jod:"1", eisen:"0,73", magnesium:"12", zink:"0,22", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"",
    note:"Knolle roh, Werte aus BLS 4.0 (G430100, Max Rubner-Institut). Gegart leicht verdaulich, roh FODMAP-arm bis ca. 75 g. Antiviral: keine Humanstudien gefunden. Samen/Tee enthalten Estragol: ganze Samen statt Pulver."},
   {v:2, name:"Pak Choi", jod:"0,3", eisen:"0,63", magnesium:"21", zink:"0,28", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"",
@@ -315,9 +315,16 @@ const LM_SEED = {version:3, rows:[
   {v:3, name:"Edamame", art:"", jod:"4", eisen:"3,6", magnesium:"65", zink:"0,99", entz:"teils", verdaulich:"teils", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G750100). Eisen- und magnesiumreich. Immer garen. Soja in normalen Mengen, keine Isoflavon-Präparate."},
   {v:3, name:"Mukimame", art:"", jod:"4", eisen:"3,6", magnesium:"65", zink:"0,99", entz:"teils", verdaulich:"teils", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G750100). Ausgelöste Edamame, gleiche Werte. Immer garen."},
   {v:3, name:"Tomate", art:"", jod:"2", eisen:"0,20", magnesium:"12", zink:"0,14", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G561100). Kann bei Reflux reizen."},
-  {v:3, name:"Spinat", art:"", jod:"4", eisen:"2,1", magnesium:"68", zink:"0,72", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G211100). Eisen- und magnesiumreich, Oxalat bremst die Aufnahme."}
+  {v:3, name:"Spinat", art:"", jod:"4", eisen:"2,1", magnesium:"68", zink:"0,72", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G211100). Eisen- und magnesiumreich, Oxalat bremst die Aufnahme."},
+  {v:4, name:"Champignons", gruppe:"gemuese", jod:"6,8", eisen:"1,3", magnesium:"13", zink:"0,51", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (K701100). Speisepilz. FODMAP-reich (Mannit). Besser gegart."},
+  {v:4, name:"Mangold", gruppe:"gemuese", jod:"4", eisen:"2,7", magnesium:"66", zink:"0,32", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G230100). Eisen- und magnesiumreich, Oxalat bremst die Aufnahme. Gegart."},
+  {v:4, name:"Portulak", gruppe:"gemuese", jod:"0,46", eisen:"3,6", magnesium:"110", zink:"0,21", entz:"teils", verdaulich:"", darm:"teils", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G460100). Sehr magnesiumreich, eisenreich. Enthält Oxalat."},
+  {v:4, name:"Petersilie", gruppe:"kraeuter", jod:"3,4", eisen:"3,8", magnesium:"38", zink:"0,83", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G250100). Blatt. Übliche Portion nur wenige Gramm."},
+  {v:4, name:"Brennnessel", gruppe:"kraeuter", jod:"", eisen:"4,1", magnesium:"80", zink:"1,0", entz:"teils", verdaulich:"", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G261100). Blanchieren, dann brennt sie nicht. Jod: kein Wert im BLS."},
+  {v:4, name:"Löwenzahn", gruppe:"kraeuter", jod:"", eisen:"3,4", magnesium:"37", zink:"0,83", entz:"teils", verdaulich:"", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G262100). Bitterstoffe. Nicht bei Korbblütler-Allergie. Jod: kein Wert im BLS."},
+  {v:4, name:"Gartenkresse", gruppe:"kraeuter", jod:"", eisen:"3,3", magnesium:"37", zink:"0,50", entz:"teils", verdaulich:"", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G280100). Übliche Portion nur wenige Gramm. Jod: kein Wert im BLS."}
 ]};
-const LM_GROUPS = [["gemuese","Gemüse"]]; /* später z. B. ["obst","Obst"] */
+const LM_GROUPS = [["gemuese","Gemüse"],["kraeuter","Kräuter"]]; /* später z. B. ["obst","Obst"] */
 const lmGroup = r => LM_GROUPS.some(([k])=>k===r.gruppe) ? r.gruppe : "gemuese";
 /* Wie bei der Foodlist: einmal pro Version, erst nach dem Abgleich, eigene Eingaben bleiben (nur leere Felder werden gefüllt). */
 function lmSeed(){
