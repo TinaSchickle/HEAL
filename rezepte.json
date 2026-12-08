@@ -499,6 +499,183 @@
      "https://pubmed.ncbi.nlm.nih.gov/11501915/"
     ]
    ]
+  },
+  {
+   "id": "2026-12-08-huehnerbruehe",
+   "titel": "4. Hausgemachte Hühnerbrühe mit erstem Teller",
+   "zeit": "Brühe: 20 Min Arbeit + ca. 3 Std Kochen, Teller: 25 Min",
+   "portionen": 1,
+   "kcal": 529,
+   "haupt": [
+    {
+     "name": "Suppenhuhn",
+     "art": "fleisch"
+    },
+    {
+     "name": "Karotte",
+     "art": "gemuese"
+    },
+    {
+     "name": "Kartoffel",
+     "art": "beilage"
+    }
+   ],
+   "zutaten": [
+    {
+     "name": "Suppenhuhn vom Bauern, küchenfertig",
+     "menge": "1 Stück (1,5–2 kg), für ca. 2 l Brühe"
+    },
+    {
+     "name": "Karotte",
+     "menge": "300 g (Brühe) + 80 g (Teller)"
+    },
+    {
+     "name": "Petersilienwurzel",
+     "menge": "200 g"
+    },
+    {
+     "name": "Lauch, nur die grünen Blätter",
+     "menge": "100 g"
+    },
+    {
+     "name": "Kartoffel",
+     "menge": "300 g (Teller)"
+    },
+    {
+     "name": "Liebstöckel",
+     "menge": "2–3 Zweige oder 1 TL getrocknet, plus etwas zum Servieren"
+    },
+    {
+     "name": "Lorbeerblätter",
+     "menge": "2"
+    },
+    {
+     "name": "Ingwer",
+     "menge": "3 Scheiben"
+    },
+    {
+     "name": "Olivenöl",
+     "menge": "8 g (Teller)",
+     "vorrat": true
+    },
+    {
+     "name": "Salz",
+     "menge": "2 TL",
+     "vorrat": true
+    },
+    {
+     "name": "Kaltes Wasser",
+     "menge": "ca. 3 l",
+     "vorrat": true
+    }
+   ],
+   "schritte": [
+    "Brühe (großer Topf auf dem Herd, mind. 5 l): Huhn nicht waschen, sonst verteilen sich Keime in der Küche. Verpackung und eventuell beiliegende Innereien herausnehmen (die Leber nicht mitkochen).",
+    "Huhn in den Topf legen, mit kaltem Wasser bedecken und langsam aufkochen. Den Schaum abschöpfen.",
+    "Hitze klein stellen, sodass nur ab und zu Bläschen aufsteigen. Halb zugedeckt 2 Stunden ziehen lassen.",
+    "Gemüse grob schneiden und mit den Gewürzen dazugeben. Noch 1 Stunde ziehen lassen.",
+    "Gar ist das Huhn, wenn sich die Keule leicht vom Körper löst, das Fleisch nirgends rosa ist und der Saft klar läuft. Mit Thermometer: an der dicksten Stelle der Keule mindestens 75 °C.",
+    "Huhn herausheben, Brühe durch ein Sieb gießen. Fleisch lauwarm von Haut und Knochen zupfen.",
+    "Schnell abkühlen: Brühe in kleinere Gefäße füllen, ins kalte Wasserbad stellen und innerhalb von 2 Stunden in den Kühlschrank. Das Fleisch ebenso.",
+    "Erster Teller (1 Portion: 300 ml Brühe, 60 g gekochtes Hühnerfleisch mit etwas Haut, 300 g Kartoffeln, 80 g frische Karotte, 8 g Olivenöl): Kartoffeln und Karotte würfeln und 15–20 Minuten in der Brühe garen. Fleisch dazugeben, richtig heiß werden lassen und mit Öl und Liebstöckel servieren."
+   ],
+   "abschnitte": [
+    {
+     "titel": "Aufbewahren und Küchenhygiene",
+     "punkte": [
+      "Im Kühlschrank 3 Tage, eingefroren etwa 3 Monate. Die Fettschicht oben kannst du abheben.",
+      "Nach dem rohen Huhn Hände, Brett, Messer und Spüle heiß mit Spülmittel reinigen."
+     ]
+    },
+    {
+     "titel": "Warum gut",
+     "punkte": [
+      "Leber: Dass Hühnerbrühe der Leber nützt, ist nicht belegt.",
+      "Darm: Vom Lauch nur das Grün, weil es weniger FODMAPs enthält. Für eine darmheilende Wirkung von Knochenbrühe gibt es Hinweise zu einzelnen Bestandteilen, aber laut Review fehlen klinische Studien.",
+      "Schilddrüse: Für einen besonderen Nutzen gibt es keinen Beleg. Der Teller liefert nur wenig Jod und Selen."
+     ]
+    }
+   ],
+   "makros": [
+    {
+     "name": "Protein",
+     "g": 22.4,
+     "ep": 17,
+     "ziel": "15–20"
+    },
+    {
+     "name": "Fett",
+     "g": 18.5,
+     "ep": 32,
+     "ziel": "30–40"
+    },
+    {
+     "name": "Kohlenhydrate",
+     "g": 64.4,
+     "ep": 52,
+     "ziel": "40–55"
+    }
+   ],
+   "gesaettigt": {
+    "g": 3.8,
+    "ep": 6
+   },
+   "ballaststoffe": 7.6,
+   "naehrstoffe": [
+    [
+     "Vitamin D",
+     "0,1 µg",
+     "10 µg",
+     "1"
+    ],
+    [
+     "Vitamin A",
+     "743,6 µg RE",
+     "700 µg RE",
+     "106"
+    ],
+    [
+     "Jod",
+     "31,2 µg",
+     "150 µg",
+     "21"
+    ],
+    [
+     "Selen",
+     "8,4 µg",
+     "75 µg",
+     "11"
+    ],
+    [
+     "Eisen",
+     "3,7 mg",
+     "15 mg",
+     "25"
+    ],
+    [
+     "Magnesium",
+     "135,8 mg",
+     "300 mg",
+     "45"
+    ]
+   ],
+   "hinweise": [
+    "Olivenöl zum Schluss, weil es hier weniger gesättigte Fette bringt als Butter (6 statt 12 E%).",
+    "Zur Petersilienwurzel ist die Verdaulichkeit nicht geprüft.",
+    "Bei regelmäßiger Brühe: Knochen nicht über viele Stunden auskochen, eine kleine Studie (Monro 2013) fand Blei in Hühnerknochenbrühe.",
+    "Ersatzwerte: Für die Brühe steht Fleischbrühe aus dem Würfel in der Rechnung, für das Fleisch gekochtes Suppenhuhn mit Haut. Die eigene Brühe weicht davon ab, vor allem bei Jod und Mineralstoffen.",
+    "Vitamin D: Im Winter nennt NNR bei wenig Sonne 20 µg am Tag."
+   ],
+   "quellen": [
+    [
+     "Low-FODMAP-Hühnerbrühe (Lauchgrün)",
+     "https://www.fodmapeveryday.com/recipes/chicken-stock/"
+    ],
+    [
+     "Review: Knochenbrühe und Darmbarriere",
+     "https://pubmed.ncbi.nlm.nih.gov/40180691/"
+    ]
+   ]
   }
  ]
 }
