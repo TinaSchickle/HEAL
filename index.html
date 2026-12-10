@@ -167,6 +167,7 @@ table.lm .num{width:76px} table.lm .jn{width:104px} table.lm .note{min-width:360
 .lm textarea:hover,.lm textarea:focus{border-color:var(--line)}
 .lm input,.lm select{font:inherit;font-size:.9rem;width:100%;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 .lm select option{background:var(--surface);color:var(--ink)}
+.lm-preis{display:block;padding:2px 6px 0;font-size:.75rem;font-weight:700;color:var(--accent);white-space:nowrap}
 .lm-empty{color:var(--muted);font-size:.9rem;padding:14px 4px}
 /* Rezepte: Karten eingeklappt, Einkaufsliste daneben (schmal: darüber) */
 .rz-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
@@ -408,15 +409,19 @@ function lmMerge(row){
   const ts = Date.parse(row.updated_at); if(!(ts > lmGet().ts)) return false;
   try{ store.set("lm", {ts, seed:Number(row.checked[1])||0, rows:JSON.parse(row.checked[0])}); return true; }catch{ return false; }
 }
+/* Preise von knuspr.de (Lieferadresse Raum Schwalbach), "-" = dort nicht gefunden. Feste Momentaufnahme. */
+const LM_PREIS_STAND = "10.12.2026";
+const LM_PREIS = {"fenchel":"3,35 €/kg","pak choi":"-","zwiebel":"1,07 €/kg","knoblauch":"11,67 €/kg","lauch":"4,22 €/kg","petersilienwurzel":"6,29 €/kg","rote bete":"3,40 €/kg","pastinake":"12,73 €/kg","ingwer":"9,62 €/kg","schwarzwurzel":"4,78 €/kg","zucchini":"2,59 €/kg","gurke":"0,99 €/Stk","paprika":"4,99 €/kg","aubergine":"3,99 €/kg","artischocke":"2,99 €/Stk","spargel":"17,76 €/kg","frühlingszwiebel":"0,75 €/Bund","hokkaido":"2,09 €/kg","kartoffel":"1,04 €/kg","süßkartoffel":"3,79 €/kg","mais":"5,22 €/kg","grüne bohnen":"6,98 €/kg","brechbohnen":"4,09 €/kg","zuckerschoten":"15,16 €/kg","erbsen":"4,18 €/kg","edamame":"5,39 €/kg","mukimame":"6,38 €/kg","tomate":"3,49 €/kg","spinat":"5,98 €/kg","champignons":"5,13 €/kg","mangold":"4,85 €/kg","portulak":"-","petersilie":"9,45 €/kg","brennnessel":"-","löwenzahn":"-","gartenkresse":"0,53 €/Stk","basilikum":"35,90 €/kg","brokkolisprossen":"-","schnittlauch":"86,00 €/kg","banane":"1,29 €/kg","wilde blaubeere":"15,73 €/kg","orange":"1,30 €/kg","mandarine":"2,28 €/kg","avocado":"1,39 €/Stk","kiwi":"0,44 €/Stk","kaki":"0,79 €/Stk","passionsfrucht":"19,90 €/kg","mango":"1,89 €/Stk","papaya":"3,55 €/Stk","ananas":"3,85 €/Stk","apfel":"2,66 €/kg","birne":"2,19 €/kg","traube":"4,98 €/kg","honigmelone":"2,79 €/Stk","pfirsich":"7,99 €/kg","pflaume":"6,99 €/kg","dattel":"9,85 €/kg","erdbeeren":"17,98 €/kg","cranberries":"13,96 €/kg","blaubeeren":"22,80 €/kg","schwarze johannisbeere":"18,40 €/kg","sanddorn":"-","hagebutte":"-","rinderleber":"-","lachs":"24,76 €/kg","rind hüfte":"42,69 €/kg","rind filet":"80,01 €/kg"};
 function viewLebensmittel(){
   const f = lmGet();
   const attr = (r,k) => `data-lm="${esc(r.id)}" data-f="${k}"`;
-  const zeile = r => `<tr><td><textarea rows="1" aria-label="Lebensmittel" ${attr(r,"name")}>${esc(r.name)}</textarea></td>
+  const zeile = r => `<tr><td><span class="lm-preis">${LM_PREIS[(r.name||"").trim().toLowerCase()]||"-"}</span><textarea rows="1" aria-label="Lebensmittel" ${attr(r,"name")}>${esc(r.name)}</textarea></td>
     ${LM_NUM.map(([k,l])=>`<td class="num"><input inputmode="decimal" aria-label="${l} in ${esc(r.name)}" value="${esc(r[k])}" ${attr(r,k)}></td>`).join("")}
     ${LM_JN.map(([k,l])=>`<td class="jn"><select aria-label="${l}: ${esc(r.name)}" ${attr(r,k)}>${["","ja","teils","nein"].map(o=>`<option value="${o}" ${(r[k]||"")===o?"selected":""}>${o||"–"}</option>`).join("")}</select></td>`).join("")}
     <td class="note">${r.art?`<b>${esc(r.art)}</b>`:""}<textarea rows="1" aria-label="Notizen zu ${esc(r.name)}" placeholder="Notiz" ${attr(r,"note")}>${esc(r.note)}</textarea></td>
     <td class="del"><button type="button" class="food-del" aria-label="${esc(r.name)} löschen" data-lmdel="${esc(r.id)}">×</button></td></tr>`;
   return `<h2>Lebensmittel</h2><p class="lead">Lebensmittel nach meinen Kriterien, Nährstoffe je 100 g. Antippen zum Ändern, alles wird automatisch gespeichert. Die Tabelle lässt sich seitlich wischen.</p>
+  <p class="meta">Preise: Knuspr, Stand ${LM_PREIS_STAND} (inklusive Angebote, können abweichen) · - = dort nicht gefunden</p>
   <p class="meta" style="margin-bottom:12px">teils = teilweise oder nur schwach belegt · – = nicht bewertet</p>
   ${LM_GROUPS.map(([g,titel])=>{ const rows = f.rows.filter(r=>lmGroup(r)===g); return `<section class="card" style="margin-bottom:14px"><h3>${titel}</h3>${g==="gemuese"?`<p class="meta">Nährwerte gekocht oder gedünstet. Roh nur, wo es in der Notiz steht.</p>`:""}<div class="lm-wrap"><table class="lm">
     <tr><th>Lebensmittel</th>${LM_NUM.map(([,l,u])=>`<th class="num">${l}<small>${u}</small></th>`).join("")}${LM_JN.map(([,l])=>`<th class="jn">${l}</th>`).join("")}<th class="note">Notizen</th><th class="del"></th></tr>
