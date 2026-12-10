@@ -822,6 +822,167 @@
      "https://www.gourmendfoods.com/blogs/learn/zucchini-fodmap"
     ]
    ]
+  },
+  {
+   "id": "2026-12-10-steak-pizzaiola-kloesse",
+   "titel": "6. Steak alla pizzaiola mit Zucchini und Klößen",
+   "zeit": "ca. 60 Min",
+   "portionen": 1,
+   "kcal": 662,
+   "haupt": [
+    {
+     "name": "Minutensteak vom Rind",
+     "art": "fleisch"
+    },
+    {
+     "name": "Tomaten",
+     "art": "gemuese"
+    },
+    {
+     "name": "Zucchini",
+     "art": "gemuese"
+    },
+    {
+     "name": "Kartoffeln",
+     "art": "beilage"
+    }
+   ],
+   "zutaten": [
+    {
+     "name": "Minutensteak vom Rind",
+     "menge": "100 g"
+    },
+    {
+     "name": "Kartoffeln, mehlig (gekocht und geschält gewogen)",
+     "menge": "220 g"
+    },
+    {
+     "name": "Kartoffelstärke",
+     "menge": "35 g"
+    },
+    {
+     "name": "Tomaten (oder selbst gemachte Tomatensoße)",
+     "menge": "250 g"
+    },
+    {
+     "name": "Zucchini",
+     "menge": "100 g"
+    },
+    {
+     "name": "Olivenöl (für die Soße)",
+     "menge": "15 g",
+     "vorrat": true
+    },
+    {
+     "name": "Butterschmalz (fürs Steak)",
+     "menge": "5 g",
+     "vorrat": true
+    },
+    {
+     "name": "Liebstöckel, Oregano, Muskat, Salz, Pfeffer",
+     "vorrat": true
+    }
+   ],
+   "schritte": [
+    "Kartoffeln kochen, pellen, pressen, mit Stärke, Salz und Muskat kurz verkneten und 3 Klöße formen.",
+    "Die Klöße in leicht siedendem Salzwasser 15–20 Minuten ziehen lassen.",
+    "Währenddessen Tomaten würfeln und mit Olivenöl 15 Minuten einkochen.",
+    "Zucchiniwürfel und Gewürze dazugeben und 8 Minuten mitgaren.",
+    "Steak trocken tupfen und im sehr heißen Butterschmalz je Seite 30–45 Sekunden anbraten.",
+    "Steak 2 Minuten in der Soße ziehen lassen, dann sofort mit den Klößen servieren."
+   ],
+   "abschnitte": [
+    {
+     "titel": "Fleisch für Anfänger",
+     "punkte": [
+      "Brett, Messer und Hände nach dem rohen Fleisch heiß mit Spülmittel waschen.",
+      "Das Steak nicht lange köcheln, sonst wird es zäh.",
+      "Wurde es mit Klingen mürbe gemacht oder ist das unbekannt, ganz durchbraten."
+     ]
+    },
+    {
+     "titel": "Warum gut",
+     "punkte": [
+      "Leber: Gekochte Tomaten liefern gut verfügbares Lycopin. Die Hinweise auf einen Nutzen für die Leber sind noch früh und kein klinischer Beleg.",
+      "Darm: Tomate und Zucchini sind gegart laut Lebensmittelliste verdaulich. Bei Reflux kann Tomate reizen.",
+      "Schilddrüse: Das Gericht liefert etwas Selen und Eisen. Eine Wirkung auf die Schilddrüse ist nicht belegt."
+     ]
+    }
+   ],
+   "makros": [
+    {
+     "name": "Protein",
+     "g": 29.2,
+     "ep": 18,
+     "ziel": "15–20"
+    },
+    {
+     "name": "Fett",
+     "g": 22.9,
+     "ep": 31,
+     "ziel": "30–40"
+    },
+    {
+     "name": "Kohlenhydrate",
+     "g": 80.7,
+     "ep": 51,
+     "ziel": "40–55"
+    }
+   ],
+   "gesaettigt": {
+    "g": 6.5,
+    "ep": 9
+   },
+   "ballaststoffe": 7.9,
+   "naehrstoffe": [
+    [
+     "Vitamin D",
+     "0,0 µg",
+     "10 µg",
+     "0"
+    ],
+    [
+     "Vitamin A",
+     "255,8 µg RE",
+     "700 µg RE",
+     "37"
+    ],
+    [
+     "Jod",
+     "6,5 µg",
+     "150 µg",
+     "4"
+    ],
+    [
+     "Selen",
+     "12,0 µg",
+     "75 µg",
+     "16"
+    ],
+    [
+     "Eisen",
+     "4,7 mg",
+     "15 mg",
+     "31"
+    ],
+    [
+     "Magnesium",
+     "150,2 mg",
+     "300 mg",
+     "50"
+    ]
+   ],
+   "hinweise": [
+    "Ohne Ei.",
+    "Gerechnet mit rohen Tomaten und Zucchini und einem rohen Hüftstück.",
+    "Im Winter nennt NNR 20 µg Vitamin D am Tag."
+   ],
+   "quellen": [
+    [
+     "Lycopin aus Tomaten und Leber (PMC10892188)",
+     "https://pmc.ncbi.nlm.nih.gov/articles/PMC10892188"
+    ]
+   ]
   }
  ]
 }
