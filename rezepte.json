@@ -983,6 +983,60 @@
      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10892188"
     ]
    ]
+  },
+  {
+   "id": "2026-12-14-reis-pilze-kokosmilch",
+   "titel": "7. Reis mit Pilzen in Kokosmilch",
+   "zeit": "ca. 25 Min",
+   "portionen": 1,
+   "kcal": 0,
+   "haupt": [
+    {
+     "name": "Reis",
+     "art": "beilage"
+    },
+    {
+     "name": "Pilze",
+     "art": "gemuese"
+    }
+   ],
+   "zutaten": [
+    {
+     "name": "Reis"
+    },
+    {
+     "name": "Kokosfett"
+    },
+    {
+     "name": "Pilze"
+    },
+    {
+     "name": "Kokosmilch"
+    },
+    {
+     "name": "Petersilie"
+    },
+    {
+     "name": "Ingwer (optional)"
+    },
+    {
+     "name": "Gewürze nach Belieben",
+     "vorrat": true
+    }
+   ],
+   "schritte": [
+    "Reis waschen, dann in Kokosfett etwas anbraten, dann kochen.",
+    "In einer Pfanne Pilze anbraten, Kokosmilch dazugeben, dann Petersilie dazu. Optional Ingwer klein geschnitten.",
+    "Nach ca. 10 Min den Reis mit dem Restwasser dazugeben.",
+    "Alles köcheln lassen und nach Belieben würzen."
+   ],
+   "makros": [],
+   "gesaettigt": {
+    "g": 0,
+    "ep": 0
+   },
+   "ballaststoffe": 0,
+   "naehrstoffe": []
   }
  ]
 }
