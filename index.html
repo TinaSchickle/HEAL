@@ -305,7 +305,7 @@ const LM_NUM = [["jod","Jod","µg / 100 g"],["eisen","Eisen","mg / 100 g"],["mag
 const LM_JN = [["entz","Entzündungs&shy;hemmend"],["verdaulich","Leicht verdaulich"],["darm","Darm&shy;freundlich"],["leber","Leber&shy;freundlich"],["antiviral","Antiviral"]];
 const lmGet = () => { const f = store.get("lm", null) || {}; return {ts:f.ts||0, seed:f.seed||0, rows:f.rows||[]}; };
 /* Geprüfte Einträge. Nährstoffe: Bundeslebensmittelschlüssel 4.0 (Max Rubner-Institut, CC BY 4.0). Bei neuen Einträgen version erhöhen. */
-const LM_SEED = {version:11, rows:[
+const LM_SEED = {version:12, rows:[
   {v:1, name:"Fenchel", jod:"1", eisen:"0,61", magnesium:"8", zink:"0,18", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"",
    note:"Knolle gekocht, Werte aus BLS 4.0 (G430132, Max Rubner-Institut). Gegart leicht verdaulich, roh FODMAP-arm bis ca. 75 g. Antiviral: keine Humanstudien gefunden. Samen/Tee enthalten Estragol: ganze Samen statt Pulver."},
   {v:2, name:"Pak Choi", jod:"0,3", eisen:"0,57", magnesium:"18", zink:"0,25", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"",
@@ -340,7 +340,6 @@ const LM_SEED = {version:11, rows:[
   {v:3, name:"Mukimame", art:"", jod:"4", eisen:"3,6", magnesium:"65", zink:"0,99", entz:"teils", verdaulich:"teils", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G750100). Ausgelöste Edamame, gleiche Werte. Immer garen."},
   {v:3, name:"Tomate", art:"", jod:"2", eisen:"0,20", magnesium:"8", zink:"0,12", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Gekocht, BLS 4.0 (G561132). Kann bei Reflux reizen."},
   {v:3, name:"Spinat", art:"", jod:"5", eisen:"2,5", magnesium:"82", zink:"0,87", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Gedünstet, BLS 4.0 (G211152). Eisen- und magnesiumreich, Oxalat bremst die Aufnahme."},
-  {v:4, name:"Champignons", gruppe:"gemuese", jod:"8,8", eisen:"1,5", magnesium:"12", zink:"0,58", entz:"teils", verdaulich:"nein", darm:"teils", leber:"teils", antiviral:"", note:"Gekocht, BLS 4.0 (K701132). Speisepilz. FODMAP-reich (Mannit). Besser gegart."},
   {v:4, name:"Mangold", gruppe:"gemuese", jod:"3", eisen:"2,5", magnesium:"58", zink:"0,30", entz:"teils", verdaulich:"ja", darm:"teils", leber:"teils", antiviral:"", note:"Gekocht, BLS 4.0 (G230132). Eisen- und magnesiumreich, Oxalat bremst die Aufnahme. Gegart."},
   {v:4, name:"Portulak", gruppe:"gemuese", jod:"0,5", eisen:"3,8", magnesium:"117", zink:"0,22", entz:"teils", verdaulich:"", darm:"teils", leber:"teils", antiviral:"", note:"Gedünstet, BLS 4.0 (G460152). Sehr magnesiumreich, eisenreich. Enthält Oxalat."},
   {v:4, name:"Petersilie", gruppe:"kraeuter", jod:"3,4", eisen:"3,8", magnesium:"38", zink:"0,83", entz:"teils", verdaulich:"ja", darm:"ja", leber:"teils", antiviral:"", note:"Roh, BLS 4.0 (G250100). Blatt. Übliche Portion nur wenige Gramm."},
@@ -398,6 +397,8 @@ function lmSeed(){
     Object.keys(c.neu).forEach(k=>{ if((r[k]??"")===c.old[k]) r[k]=c.neu[k]; });
     r.note = (r.note||"").replace(c.a, c.b);
   });
+  /* v12: Champignons entfernt (Verdacht auf Blähungen, Mannit). */
+  if(f.seed<12) f.rows = f.rows.filter(r=>r.name.trim().toLowerCase()!=="champignons");
   f.seed = LM_SEED.version; lmSave(f); return true;
 }
 function lmSave(f){ f.ts = Date.now(); store.set("lm", f); lmPush().catch(()=>{}); }
