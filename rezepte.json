@@ -1037,6 +1037,89 @@
    },
    "ballaststoffe": 0,
    "naehrstoffe": []
+  },
+  {
+   "id": "2026-12-16-hokkaido-kartoffel-pastinaken-topf",
+   "titel": "8. Cremiger Hokkaido-Kartoffel-Pastinaken-Topf",
+   "zeit": "ca. 35 Min",
+   "portionen": 1,
+   "kcal": 0,
+   "haupt": [
+    {
+     "name": "Hokkaido",
+     "art": "gemuese"
+    },
+    {
+     "name": "Kartoffeln",
+     "art": "beilage"
+    },
+    {
+     "name": "Pastinake",
+     "art": "gemuese"
+    }
+   ],
+   "zutaten": [
+    {
+     "name": "Bratfett"
+    },
+    {
+     "name": "Zwiebel",
+     "menge": "1"
+    },
+    {
+     "name": "Wasser",
+     "vorrat": true
+    },
+    {
+     "name": "Hokkaido",
+     "menge": "1/2"
+    },
+    {
+     "name": "Kartoffeln",
+     "menge": "3–4"
+    },
+    {
+     "name": "Karotte",
+     "menge": "1"
+    },
+    {
+     "name": "Pastinake",
+     "menge": "1–2"
+    },
+    {
+     "name": "Ingwer"
+    },
+    {
+     "name": "Kokosmilch"
+    },
+    {
+     "name": "Knoblauch"
+    }
+   ],
+   "schritte": [
+    "Fett erhitzen und die Zwiebel darin anbraten.",
+    "Wasser dazugeben, dann Hokkaido und Kartoffeln.",
+    "Karotte und Pastinake dazugeben.",
+    "Ingwer klein schneiden und dazugeben.",
+    "Kokosmilch dazugeben.",
+    "Ganz zum Schluss den Knoblauch dazugeben."
+   ],
+   "abschnitte": [
+    {
+     "titel": "Erfahrung",
+     "punkte": [
+      "Sehr gut vertragen.",
+      "Hat lange satt gehalten."
+     ]
+    }
+   ],
+   "makros": [],
+   "gesaettigt": {
+    "g": 0,
+    "ep": 0
+   },
+   "ballaststoffe": 0,
+   "naehrstoffe": []
   }
  ]
 }
