@@ -790,7 +790,7 @@ function renderStats(){
   ].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
 }
 function viewArzt(){
-  const A = D.arzt, all = [...A.messen, ...(A.zyklus||[]), ...A.fragen.flatMap(g=>g.items), ...A.termine, ...A.zusatz], n = all.filter(x=>done.has(x.id)||x.erledigt).length;
+  const A = D.arzt, all = [...(A.todo?A.todo.items:[]), ...A.messen, ...(A.zyklus||[]), ...A.fragen.flatMap(g=>g.items), ...A.termine, ...A.zusatz], n = all.filter(x=>done.has(x.id)||x.erledigt).length;
   const find = name => name==="tsh" ? {verlauf:D.tsh.verlauf.map(p=>[p.datum,p.wert]), normen:D.tsh.normen, einheit:D.tsh.einheit} : D.werte.find(w=>w.name===name);
   const row = m => {
     const w = m.ref ? find(m.ref) : null, v = w && w.verlauf.length ? w.verlauf[w.verlauf.length-1] : null;
@@ -802,6 +802,7 @@ function viewArzt(){
   };
   return `<h2>Arzt</h2><p class="lead">Was ich beim nächsten Termin besprechen und messen lassen will.</p>
   <div class="row"><span class="pill warn">geplant</span><span class="meta">${esc(A.termin)} · ${n} von ${all.length} erledigt</span></div>
+  ${A.todo?`<section class="card" style="margin-bottom:14px"><h3>${esc(A.todo.titel)}</h3>${A.todo.items.map(t=>`<label class="step ${done.has(t.id)?"done":""}"><input type="checkbox" data-step="${esc(t.id)}" ${done.has(t.id)?"checked":""}><span><b>${esc(t.text)}</b>${t.hinweis?`<span class="meta" style="display:block">${esc(t.hinweis)}</span>`:""}</span></label>`).join("")}</section>`:""}
   <div class="grid2">
     <div style="display:grid;gap:14px;align-content:start">
       <section class="card"><h3>Blutwerte messen lassen</h3>${A.messen.map(row).join("")}</section>
