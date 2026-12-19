@@ -1120,6 +1120,180 @@
    },
    "ballaststoffe": 0,
    "naehrstoffe": []
+  },
+  {
+   "id": "2026-12-19-hokkaido-nudeln-leber",
+   "titel": "9. Hokkaido-Nudeln mit Leber",
+   "zeit": "ca. 1 Std 15 Min (mit Abkühlen)",
+   "portionen": 1,
+   "kcal": 1351,
+   "haupt": [
+    {
+     "name": "Rinderleber",
+     "art": "fleisch"
+    },
+    {
+     "name": "Hokkaidokürbis",
+     "art": "gemuese"
+    },
+    {
+     "name": "Kartoffelmehl (Kartoffelstärke)",
+     "art": "beilage"
+    }
+   ],
+   "warnung": "Sehr viel Vitamin A: 150 g Rinderleber liefern in dieser Berechnung rund 35.600 µg, etwa das 12-Fache der Tagesobergrenze (3.000 µg). Leber ist auch sehr kupferreich. Nicht öfter einplanen; mit 75 g ist es die halbe Menge. In der Schwangerschaft keine Leber.",
+   "zutaten": [
+    {
+     "name": "Hokkaidokürbis (geschält)",
+     "menge": "400 g"
+    },
+    {
+     "name": "Kartoffelmehl (Kartoffelstärke)",
+     "menge": "180–220 g"
+    },
+    {
+     "name": "Rinderleber",
+     "menge": "150 g"
+    },
+    {
+     "name": "Rinderfond, selbst gekocht (gefroren)",
+     "menge": "2 Würfel (2 EL)"
+    },
+    {
+     "name": "Kokosmilch",
+     "menge": "ca. 100 ml (geschätzt)"
+    },
+    {
+     "name": "Zwiebel",
+     "menge": "1"
+    },
+    {
+     "name": "Ingwer",
+     "menge": "1–2 cm"
+    },
+    {
+     "name": "Schnittlauch",
+     "menge": "etwas"
+    },
+    {
+     "name": "Petersilie (optional)",
+     "menge": "etwas"
+    },
+    {
+     "name": "Kokosfett",
+     "menge": "ca. 1 EL (geschätzt)",
+     "vorrat": true
+    },
+    {
+     "name": "Öl für den Kürbis (optional)",
+     "menge": "etwas",
+     "vorrat": true
+    },
+    {
+     "name": "Salz",
+     "menge": "½ TL",
+     "vorrat": true
+    }
+   ],
+   "schritte": [
+    "Hokkaido schälen und im Ofen bei 200 °C 25 Minuten garen, optional mit etwas Öl.",
+    "Komplett abkühlen lassen, optional im Kühlschrank.",
+    "Den kalten Kürbis mit Kartoffelmehl und ½ TL Salz im Mixer zerkleinern, optional mit etwas Petersilie.",
+    "Lässt sich die Masse noch nicht gut formen, nochmal in den Kühlschrank stellen.",
+    "Längliche Nudeln formen (oder Gnocchi) und in einem Topf mit heißem Wasser ca. 5 Minuten garen. Optional etwas Nudelwasser für die Soße aufheben.",
+    "Rinderfond-Würfel auftauen.",
+    "Kokosfett in der Pfanne erhitzen und die Leber ein paar Minuten auf beiden Seiten anbraten.",
+    "Rinderfond und Kokosmilch zusammen dazugeben, mit Zwiebel, Ingwer und Schnittlauch, optional etwas Nudelwasser.",
+    "Die Soße mit der Leber zu den Nudeln servieren."
+   ],
+   "abschnitte": [
+    {
+     "titel": "Leber verarbeiten",
+     "punkte": [
+      "Zum Prüfen an der dicksten Stelle einschneiden: Sie soll nicht mehr roh aussehen und klarer Saft austreten.",
+      "Brett, Messer und Hände nach der rohen Leber heiß mit Spülmittel waschen."
+     ]
+    }
+   ],
+   "makros": [
+    {
+     "name": "Protein",
+     "g": 38.2,
+     "ep": 11,
+     "ziel": "15–20"
+    },
+    {
+     "name": "Fett",
+     "g": 39.0,
+     "ep": 26,
+     "ziel": "30–40"
+    },
+    {
+     "name": "Kohlenhydrate",
+     "g": 205.1,
+     "ep": 63,
+     "ziel": "40–55"
+    }
+   ],
+   "gesaettigt": {
+    "g": 32.0,
+    "ep": 21
+   },
+   "ballaststoffe": 13.3,
+   "naehrstoffe": [
+    [
+     "Vitamin D",
+     "1,7 µg",
+     "10 µg",
+     "16"
+    ],
+    [
+     "Vitamin A",
+     "35.582 µg RE",
+     "700 µg RE",
+     "5083"
+    ],
+    [
+     "Jod",
+     "8,2 µg",
+     "150 µg",
+     "5"
+    ],
+    [
+     "Selen",
+     "22,6 µg",
+     "75 µg",
+     "30"
+    ],
+    [
+     "Eisen",
+     "16,0 mg",
+     "15 mg",
+     "107"
+    ],
+    [
+     "Magnesium",
+     "125,8 mg",
+     "300 mg",
+     "42"
+    ]
+   ],
+   "hinweise": [
+    "Der Ingwer war mild: Man hat ihn im Gericht kaum herausgeschmeckt.",
+    "Aus der Masse kann man statt Nudeln auch Gnocchi machen.",
+    "Nährwerte mit 200 g Kartoffelstärke, 100 ml Kokosmilch und 12 g Kokosfett gerechnet; optionales Öl nicht eingerechnet. Rinderfond mit dem Tabellenwert für Fleischbrühe aus dem Würfel.",
+    "Wegen wenig Sonne von Oktober bis März nennt NNR 20 µg Vitamin D am Tag."
+   ],
+   "quellen": [
+    [
+     "Matvaretabellen (Mattilsynet)",
+     "https://www.matvaretabellen.no/en/"
+    ],
+    [
+     "Nordic Nutrition Recommendations 2023",
+     "https://www.livsmedelsverket.se/4a45a5/globalassets/publikationsdatabas/broschyrer-foldrar/slutleverans_nordiska-naringsrekommendationer-2023.pdf"
+    ]
+   ]
   }
  ]
 }
