@@ -1294,6 +1294,152 @@
      "https://www.livsmedelsverket.se/4a45a5/globalassets/publikationsdatabas/broschyrer-foldrar/slutleverans_nordiska-naringsrekommendationer-2023.pdf"
     ]
    ]
+  },
+  {
+   "id": "2026-12-28-rote-bete-reis-lachs",
+   "titel": "10. Pinker Rote-Bete-Reis mit Hokkaido-Püree und Lachs",
+   "zeit": "ca. 25 Min",
+   "portionen": 1,
+   "kcal": 642,
+   "haupt": [
+    {
+     "name": "Lachs",
+     "art": "fisch"
+    },
+    {
+     "name": "Hokkaido",
+     "art": "gemuese"
+    },
+    {
+     "name": "Rote Bete",
+     "art": "gemuese"
+    },
+    {
+     "name": "Reis",
+     "art": "beilage"
+    }
+   ],
+   "zutaten": [
+    {
+     "name": "Hokkaido",
+     "menge": "250 g"
+    },
+    {
+     "name": "Rote Bete",
+     "menge": "80 g"
+    },
+    {
+     "name": "Weißer Langkornreis",
+     "menge": "60 g"
+    },
+    {
+     "name": "Lachs",
+     "menge": "110 g"
+    },
+    {
+     "name": "Butter",
+     "menge": "8 g"
+    },
+    {
+     "name": "Salz, Wasser, Liebstöckel, nach Wunsch Ingwer",
+     "vorrat": true
+    }
+   ],
+   "schritte": [
+    "Rote Bete schälen, fein reiben und mit dem Reis, ca. 140 ml Wasser und Salz aufkochen. Zugedeckt auf kleiner Stufe 15–18 Minuten garen.",
+    "Hokkaido mit Schale würfeln und mit ca. 100 ml Wasser zugedeckt 12–15 Minuten weich kochen.",
+    "Lachs trocken tupfen, salzen und mit der Haut nach unten auf etwas Backpapier im Airfryer bei 180 °C 10–12 Minuten garen. Ölen ist nicht nötig; nach Wunsch mit etwas von der Butter bestreichen. Er ist durch, wenn er innen nicht mehr glasig ist und sich mit der Gabel in Stücke teilen lässt.",
+    "Hokkaido mit etwas Kochwasser, der Hälfte der Butter und Liebstöckel pürieren. Die restliche Butter unter den Reis rühren."
+   ],
+   "abschnitte": [
+    {
+     "titel": "Fischhinweise",
+     "punkte": [
+      "Rohen Fisch auf einem eigenen Brett verarbeiten und danach Hände, Brett und Messer heiß abwaschen."
+     ]
+    },
+    {
+     "titel": "Warum gut",
+     "punkte": [
+      "Leber: Lachs liefert Omega-3-Fette. Für diese Portion wurde kein direkter Beleg für eine Leberwirkung geprüft.",
+      "Darm: Alles ist gegart und mild. Rote Bete kann in größeren Mengen blähen (FODMAPs); die Angaben zur verträglichen Menge schwanken stark, etwa zwischen 30 und 60 g roh. Bei Empfindlichkeit mit 40 g starten.",
+      "Schilddrüse: Der Lachs bringt etwas Selen, Jod enthält das Gericht kaum."
+     ]
+    }
+   ],
+   "makros": [
+    {
+     "name": "Protein",
+     "g": 30.9,
+     "ep": 19,
+     "ziel": "15–20"
+    },
+    {
+     "name": "Fett",
+     "g": 25.1,
+     "ep": 35,
+     "ziel": "30–40"
+    },
+    {
+     "name": "Kohlenhydrate",
+     "g": 69.0,
+     "ep": 45,
+     "ziel": "40–55"
+    }
+   ],
+   "gesaettigt": {
+    "g": 7.1,
+    "ep": 10
+   },
+   "ballaststoffe": 8.0,
+   "naehrstoffe": [
+    [
+     "Vitamin D",
+     "8,5 µg",
+     "10 µg",
+     "85"
+    ],
+    [
+     "Vitamin A",
+     "564,3 µg RE",
+     "700 µg RE",
+     "81"
+    ],
+    [
+     "Jod",
+     "8,0 µg",
+     "150 µg",
+     "5"
+    ],
+    [
+     "Selen",
+     "21,2 µg",
+     "75 µg",
+     "28"
+    ],
+    [
+     "Eisen",
+     "1,8 mg",
+     "15 mg",
+     "12"
+    ],
+    [
+     "Magnesium",
+     "76,5 mg",
+     "300 mg",
+     "26"
+    ]
+   ],
+   "hinweise": [
+    "Im Winter nennt NNR bei wenig Sonne 20 µg Vitamin D, davon deckt die Portion gut 40 %.",
+    "Nach Roter Bete können sich Urin oder Stuhl rötlich färben, das ist harmlos."
+   ],
+   "quellen": [
+    [
+     "Are Beets Low FODMAP? Serving Sizes and Cooking Tips",
+     "https://www.gourmendfoods.com/blogs/learn/are-beets-low-fodmap"
+    ]
+   ]
   }
  ]
 }
