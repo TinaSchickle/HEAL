@@ -226,6 +226,25 @@ table.lm .num{width:76px} table.lm .jn{width:104px} table.lm .note{min-width:360
 .wp .closing{margin-top:32px}
 @media(max-width:900px){.wp .grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.wp .grid{grid-template-columns:1fr}}
+/* Daily Plan */
+.dp-titel{font:600 1.45rem var(--display);margin:28px 0 12px}
+.dp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.card.dp-card{--z:var(--accent);padding:0;overflow:hidden}
+.dp-card.morgens{--z:#d9822b}.dp-card.mittag{--z:#c79a14}.dp-card.nachmittag{--z:#4f8a5b}.dp-card.abends{--z:#b25f89}.dp-card.nacht{--z:#6a77bd}
+.dp-card h4{margin:0;padding:11px 16px;font-size:1rem;display:flex;gap:8px;background:color-mix(in srgb,var(--z) 16%,var(--surface));border-bottom:2px solid var(--z)}
+.dp-card ul{list-style:none;margin:0;padding:4px 16px 8px}
+.dp-card li{position:relative;padding:9px 0 9px 18px}
+.dp-card li+li{border-top:1px solid var(--line)}
+.dp-card li::before{content:"";position:absolute;left:0;top:17px;width:8px;height:8px;border-radius:50%;background:var(--z)}
+.dp-card li b{font-weight:600}
+.dp-card li .dtl{display:block}
+.dp-card li.aus{color:var(--muted);font-size:.88rem}
+.dp-card li.aus b,.dp-card li.aus .dtl{text-decoration:line-through;font-weight:500}
+.dp-card li.aus::before{background:var(--line)}
+.dp-tag{display:inline-block;margin-left:8px;font-size:.66rem;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.dp-zutaten{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.dp-zutaten>*{font-size:.78rem;padding:2px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.dp-zutaten s{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -850,8 +869,6 @@ function viewArzt(){
 /* Tageswechsel um 2 Uhr nachts: bis 01:59 zählt noch der Vortag */
 const DAY_START_H = 2;
 const logicalDate = (d=new Date()) => new Date(d.getTime() - DAY_START_H*36e5).toLocaleDateString("sv-SE");
-const dayKey = () => "daily:" + logicalDate();
-const SLOTS = [[10,"Morgens"],[14,"Mittagessen"],[17,"Nachmittags"],[21,"Abends"]];
 const NATIVE_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 /* Capacitor legt window.Capacitor.Plugins.LocalNotifications nur an, wenn das Plugin per registerPlugin angemeldet wird. Ohne Bundler passiert das nicht von selbst, deshalb hier selbst anmelden. */
 let _ln = null;
@@ -863,56 +880,30 @@ const LN = () => {
   }
   return _ln;
 };
-let remInfo = "", exactState = "";
-const doneSet = () => new Set(store.get(dayKey(), []));
-/* aus:true = pausiert: bleibt durchgestrichen sichtbar, zählt aber nicht mit und wird nicht erinnert */
-const aktiv = items => (items||[]).filter(i=>!i.aus);
-/* woche:true = Gruppe "Pro Woche": abhakbar, zählt aber nicht im Tageszähler und im Verlauf */
-const taeglich = () => D.daily.filter(g=>!g.woche).flatMap(g=>g.items);
-const openItems = (zeit, set=doneSet()) => aktiv((D.daily.find(g=>g.zeit===zeit)||{}).items).filter(i=>!set.has(i.id));
-const slotTime = (ds, hh) => { const [y,m,dd]=ds.split("-").map(Number); return new Date(y,m-1,dd,hh,0,0); };
-const remindBody = items => items.slice(0,3).map(i=>i.text).join(", ") + (items.length>3 ? " und "+(items.length-3)+" weitere" : "");
-let remPerm = "unknown";
-function overdue(){
-  const now=new Date(), k=logicalDate(), set=doneSet();
-  return SLOTS.filter(([hh])=>now>=slotTime(k,hh)).map(([hh,z])=>[z,openItems(z,set)]).filter(([z,o])=>o.length);
-}
-function dailyHistory(){
-  const ids = taeglich().map(i=>i.id), name = {};
-  D.daily.forEach(g=>g.items.forEach(i=>name[i.id]=i.text));
-  const rows = [];
-  for(let n=1;n<=14;n++){
-    const k = logicalDate(new Date(Date.now()-n*DAY)), got = store.get("daily:"+k, null), snap = store.get("dailyall:"+k, null);
-    if(got===null && snap===null) continue;
-    const all = (snap || ids).filter(i=>name[i]), hit = new Set(got||[]), miss = all.filter(i=>!hit.has(i)), c = all.length-miss.length;
-    const lbl = dt(k).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"});
-    rows.push(`<details style="padding:6px 0;border-top:1px solid var(--line)"><summary>${esc(lbl)} · ${c} von ${all.length} erledigt</summary><p class="dtl" style="margin-top:6px">${miss.length?"Nicht abgehakt: "+esc(miss.map(i=>name[i]||i).join(", ")):"Alles abgehakt."}</p></details>`);
-  }
-  return rows.length ? `<section class="card" style="margin-top:14px"><h3>Verlauf, letzte 14 Tage</h3>${rows.join("")}</section>` : "";
-}
 /* Cloud-Abgleich (Supabase): URL, Schlüssel und Geheimcode stehen verschlüsselt in den Daten (D.sync). Keine Anmeldung nötig. */
 const SB = () => (D && D.sync && D.sync.url && D.sync.anonKey && D.sync.secret) ? D.sync : null;
 let sbInfo = "";
 function syncCard(){
   if(!SB()) return "";
-  return `<section class="card" style="margin-top:14px"><h3>Abgleich zwischen Geräten</h3><p class="meta">Haken und Verlauf werden automatisch mit Supabase abgeglichen. Bei Konflikten gewinnt die neuere Änderung.</p><p style="margin-top:8px">${esc(sbInfo||"Noch nicht abgeglichen.")}</p><p style="margin-top:8px"><button type="button" data-act="sbsync">Jetzt abgleichen</button></p></section>`;
+  return `<section class="card" style="margin-top:14px"><h3>Abgleich zwischen Geräten</h3><p class="meta">Foodlist, Lebensmittel und Rezeptauswahl werden automatisch mit Supabase abgeglichen. Bei Konflikten gewinnt die neuere Änderung.</p><p style="margin-top:8px">${esc(sbInfo||"Noch nicht abgeglichen.")}</p><p style="margin-top:8px"><button type="button" data-act="sbsync">Jetzt abgleichen</button></p></section>`;
 }
-function reminderCard(){
-  let st;
-  if(remPerm==="granted") st = NATIVE_APP ? "Android-App: Erinnerungen laufen auch bei geschlossener App." + (remInfo ? "<br>"+esc(remInfo) : "") + "<br>Exakte Alarme: " + (exactState==="granted" ? "erlaubt" : exactState==="denied" ? "<b>nicht erlaubt</b>, Erinnerungen können sich stark verspäten" : "unbekannt") + (exactState==="denied" ? `<br><button type="button" data-act="exactset" style="margin-top:8px">Exakte Alarme erlauben</button>` : "") + `<br><button type="button" data-act="remtest" style="margin-top:8px">Test-Erinnerung in 10 Sekunden</button><br><span class="meta">Kommt eine Erinnerung nur beim Öffnen der App: In den Android-Einstellungen unter Apps, HEAL, Akku auf „Unbegrenzt“ bzw. „Nicht optimieren“ stellen.</span>` : pushOk() ? "Erinnerungen kommen vom Server und auch bei geschlossener App." + (pushInfo ? "<br>" + esc(pushInfo) : "") + `<br><button type="button" data-act="pushtest" style="margin-top:8px">Test-Erinnerung senden</button><br><span class="meta">Kommt nichts bei geschlossener App: In den Android-Einstellungen unter Apps, HEAL (bzw. Chrome), Akku auf „Unbegrenzt“ bzw. „Nicht optimieren“ stellen.</span>` : "Erinnerungen kommen nur, solange HEAL geöffnet ist." + (pushInfo ? "<br>" + esc(pushInfo) : "");
-  else if(remPerm==="denied") st = "Blockiert. Bitte in den Android-Einstellungen für HEAL Benachrichtigungen erlauben.";
-  else if(remPerm==="none") st = "Dieser Browser unterstützt keine Benachrichtigungen.";
-  else st = `<button type="button" data-act="remind">Erinnerungen aktivieren</button>`;
-  return `<section class="card" style="margin-top:14px"><h3>Erinnerungen</h3><p class="meta">Um 10, 14, 17 und 21 Uhr, nur wenn Morgens, Mittagessen, Nachmittags bzw. Abends noch nicht abgehakt ist. Vor dem Schlafengehen hat keine Erinnerung.</p><p style="margin-top:8px">${st}</p></section>`;
+/* Daily Plan: reine Ansicht, getrennt nach Supplementen und Aktionen. aus:true bleibt durchgestrichen sichtbar (gestrichen, nicht gelöscht). */
+const DP_ART = [["supp","Supplemente","💊"],["aktion","Aktionen","✨"]];
+const DP_ZEIT = {"Morgens":["🌅","morgens"],"Mittagessen":["☀️","mittag"],"Nachmittags":["🌤️","nachmittag"],"Abends":["🌇","abends"],"Vor dem Schlafengehen":["🌙","nacht"],"Pro Woche":["📅","woche"]};
+function dpItem(i){
+  const info = i.zutaten&&i.zutaten.length
+    ? `<span class="dp-zutaten">${i.zutaten.map(z=>(i.zutatenAus||[]).includes(z)?`<s>${esc(z)}</s>`:`<span>${esc(z)}</span>`).join("")}</span>`
+    : i.detail?`<span class="dtl">${esc(i.detail)}</span>`:"";
+  return `<li class="${i.aus?"aus":""}"><b>${esc(i.text)}</b>${i.quelle?`<span class="dp-tag">${esc(i.quelle)}</span>`:""}${info}</li>`;
 }
 function viewDaily(){
-  const set = new Set(store.get(dayKey(), [])), all = aktiv(taeglich()), n = all.filter(i=>set.has(i.id)).length;
-  const pct = all.length ? Math.round(n/all.length*100) : 0;
-  const datum = dt(logicalDate()).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"}), od = overdue();
-  return `<h2>Daily Plan</h2><p class="lead">Was ich jeden Tag mache. Die Haken gelten nur für heute und beginnen um 2 Uhr nachts neu. Was du abgehakt hast, wird gespeichert (siehe Verlauf).</p>
-  ${od.length?`<section class="card" style="margin-bottom:14px;border-color:var(--warn)"><h3>Noch offen</h3>${od.map(([z,o])=>`<p><b>${esc(z)}:</b> ${esc(o.map(i=>i.text).join(", "))}</p>`).join("")}</section>`:""}
-  <div class="day-head"><span class="pill">${esc(datum)}</span><div class="bar" role="img" aria-label="${n} von ${all.length} erledigt"><i style="width:${pct}%"></i></div><span class="meta">${n} von ${all.length} erledigt</span></div>
-  <div class="grid">${D.daily.map(g=>`<section class="card"><h3>${esc(g.zeit)}</h3>${g.woche?`<p class="meta">Haken = heute gemacht. Zählt nicht im Tageszähler.</p>`:""}${g.items.map(i=>`<label class="step ${i.aus?"aus":set.has(i.id)?"done":""}"><input type="checkbox" data-day="${esc(i.id)}" ${i.aus?"disabled":set.has(i.id)?"checked":""}><span>${esc(i.text)}${i.zutaten&&i.zutaten.length?i.zutaten.map(z=>`<span class="dtl">· ${(i.zutatenAus||[]).includes(z)?`<s>${esc(z)}</s>`:esc(z)}</span>`).join(""):i.detail?`<span class="dtl">${esc(i.detail)}</span>`:""}</span></label>`).join("")}</section>`).join("")}</div>${dailyHistory()}${reminderCard()}${syncCard()}`;
+  const datum = dt(logicalDate()).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  return `<div class="dp"><h2>Daily Plan</h2><p class="lead">${esc(datum)} · Was ich jeden Tag nehme und mache.</p>
+  ${DP_ART.map(([art,titel,icon])=>`<h3 class="dp-titel">${icon} ${titel}</h3><div class="dp-grid">${D.daily.map(g=>{
+    const items = g.items.filter(i=>(i.art||"aktion")===art); if(!items.length) return "";
+    const [zi,kl] = DP_ZEIT[g.zeit]||["•",""];
+    return `<section class="card dp-card ${kl}"><h4><span>${zi}</span>${esc(g.zeit)}</h4><ul>${[...items.filter(i=>!i.aus),...items.filter(i=>i.aus)].map(dpItem).join("")}</ul></section>`;
+  }).join("")}</div>`).join("")}${syncCard()}</div>`;
 }
 function viewWissen(){
   const K = D.wissen.kompass, E = D.wissen.einordnung;
@@ -972,13 +963,11 @@ function render(){
 document.addEventListener("click", e=>{
   const ar=e.target.closest("[data-area]"); if(ar){ tab=lastTab[ar.dataset.area]; location.hash=tab; render(); }
   const t=e.target.closest("[data-tab]"); if(t){ tab=t.dataset.tab; location.hash=tab; render(); }
-  const a=e.target.closest("[data-act]"); if(a){ if(a.dataset.act==="remind") enableReminders(); if(a.dataset.act==="remtest") testReminder(); if(a.dataset.act==="pushtest") pushTest(); if(a.dataset.act==="exactset"){ const l=LN(); if(l) l.changeExactNotificationSetting().catch(()=>{}); } if(a.dataset.act==="relock") relock(); if(a.dataset.act==="sbsync") syncAll(); }
+  const a=e.target.closest("[data-act]"); if(a){ if(a.dataset.act==="relock") relock(); if(a.dataset.act==="sbsync") syncAll(); }
 });
 document.addEventListener("change", e=>{
   const aid=e.target.dataset?.antwort;
   if(aid){ const a=store.get("antwort",{})||{}; a[aid]=e.target.value; store.set("antwort",a); return; }
-  const day=e.target.dataset?.day;
-  if(day){ const s=new Set(store.get(dayKey(),[])); e.target.checked ? s.add(day) : s.delete(day); store.set(dayKey(),[...s]); store.set("dailyts:"+logicalDate(),Date.now()); syncReminders(); sbPush([logicalDate()]).catch(()=>{ sbInfo="Abgleich nicht möglich, wird später nachgeholt."; }); render(); return; }
   const id=e.target.dataset?.step; if(!id) return;
   e.target.checked ? done.add(id) : done.delete(id);
   store.set("done",[...done]); render();
@@ -1017,165 +1006,55 @@ async function sbRpc(fn, args){
   if(!r.ok) throw new Error("Abgleich "+r.status);
   return r.json().catch(()=>null);
 }
-const dayRow = k => ({day:k, checked:store.get("daily:"+k,[]), plan:store.get("dailyall:"+k,[]), updated_at:new Date(store.get("dailyts:"+k,Date.now())).toISOString()});
-async function sbPush(days){ if(SB() && days.length) await sbRpc("heal_push", {p_rows:days.map(dayRow)}); }
 let sbBusy = false;
 async function syncAll(){
   if(!SB() || sbBusy) return;
   sbBusy = true;
   try{
-    const from = logicalDate(new Date(Date.now()-30*DAY));
-    const rows = await sbRpc("heal_pull", {p_from:FOOD_DAY}) || [];
-    const remote = {}; let changedToday = false; const k0 = logicalDate();
     let foodTs = 0, lmTs = 0, rezTs = 0;
     for(const r of rows){
       if(r.day===LM_DAY){ lmTs = Date.parse(r.updated_at); if(lmMerge(r) && tab==="lebensmittel" && !document.activeElement?.closest("#view")) render(); continue; }
       if(r.day===REZ_DAY){ rezTs = Date.parse(r.updated_at); if(rezMerge(r) && tab==="rezepte") render(); continue; }
       if(r.day===FOOD_DAY){ foodTs = Date.parse(r.updated_at); if(foodMerge(r) && tab==="food" && !document.activeElement?.closest("#view")) render(); continue; }
-      if(r.day<from) continue;
-      remote[r.day] = Date.parse(r.updated_at);
-      if(remote[r.day] > store.get("dailyts:"+r.day, 0)){
-        store.set("daily:"+r.day, r.checked||[]); if(r.plan && r.plan.length) store.set("dailyall:"+r.day, r.plan); store.set("dailyts:"+r.day, remote[r.day]);
-        if(r.day===k0) changedToday = true;
-      }
     }
-    const push = [];
-    for(let n=0;n<=30;n++){
-      const k = logicalDate(new Date(Date.now()-n*DAY));
-      if(store.get("daily:"+k,null)===null) continue;
-      const lts = store.get("dailyts:"+k, 0);
-      if(remote[k]===undefined || lts>remote[k]){ if(!lts) store.set("dailyts:"+k, Date.now()); push.push(k); }
-    }
-    await sbPush(push);
     if(foodSeed() && tab==="food" && !document.activeElement?.closest("#view")) render();
     if(foodGet().ts > foodTs) await foodPush();
     if(lmSeed() && tab==="lebensmittel" && !document.activeElement?.closest("#view")) render();
     if(lmGet().ts > lmTs) await lmPush();
     if(rezGet().ts > rezTs) await rezPush();
     sbInfo = "Letzter Abgleich: "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
-    if(changedToday) syncReminders();
     if(tab==="daily") render();
-  }catch(e){ sbInfo = "Abgleich nicht möglich ("+(e.message||"Fehler")+"). Haken bleiben auf diesem Gerät gespeichert."; if(tab==="daily") render(); }
+  }catch(e){ sbInfo = "Abgleich nicht möglich ("+(e.message||"Fehler")+"). Änderungen bleiben auf diesem Gerät gespeichert."; if(tab==="daily") render(); }
   finally{ sbBusy = false; }
 }
 
-/* Aufräumen und Erinnerungen */
-let lastDay = null, started = false, lastSync = 0;
-function dailyHousekeeping(){
-  const k = logicalDate(), ids = aktiv(taeglich()).map(i=>i.id);
-  if(JSON.stringify(store.get("dailyall:"+k, null))!==JSON.stringify(ids)) store.set("dailyall:"+k, ids);
-  const cut = logicalDate(new Date(Date.now()-90*DAY));
-  try{ Object.keys(localStorage).forEach(key=>{ const m=key.match(/^heal:(daily|dailyall|dailyts):(\d{4}-\d{2}-\d{2})$/); if(m && m[2]<cut) localStorage.removeItem(key); }); }catch{}
-}
-async function refreshPerm(){
+/* Erinnerungen sind abgeschaltet: früher geplante Meldungen und die Push-Anmeldung dieses Geräts entfernen */
+let lastSync = 0, started = false;
+async function remindersOff(){
   try{
     const ln = LN();
-    if(ln){ remPerm = (await ln.checkPermissions()).display; }
-    else if("Notification" in window){ remPerm = Notification.permission==="default" ? "prompt" : Notification.permission; }
-    else remPerm = "none";
-  }catch{ remPerm = "none"; }
-}
-/* Web-Push (nur Web-Version): Das Gerät meldet sich beim Server (Supabase) an. Der Server schickt die Erinnerungen zu den Uhrzeiten, auch bei geschlossener App. Im Server liegen nur Plan-IDs, keine Klartexte. */
-let pushInfo = "";
-const u8 = s => Uint8Array.from(atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")), c=>c.charCodeAt(0));
-const pushSlots = () => Object.fromEntries(SLOTS.map(([hh,z])=>[hh, aktiv((D.daily.find(g=>g.zeit===z)||{}).items).map(i=>i.id)]));
-const pushOk = () => !NATIVE_APP && SB() && SB().vapid && "serviceWorker" in navigator && "PushManager" in window;
-async function pushRegister(force){
-  if(!D || !pushOk() || remPerm!=="granted") return;
-  try{
-    const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:u8(SB().vapid)});
-    const slots = pushSlots(), sig = JSON.stringify([sub.endpoint, slots]);
-    if(force || store.get("pushsig","")!==sig){ await sbRpc("heal_push_register", {p_sub:sub.toJSON(), p_slots:slots}); store.set("pushsig", sig); }
-    pushInfo = "Server-Erinnerungen sind aktiv.";
-  }catch(e){ pushInfo = "Server-Erinnerungen nicht möglich: " + (e && e.message || e); }
-  if(tab==="daily") render();
-}
-async function pushTest(){
-  if(!pushOk()) return;
-  pushInfo = "Test wird gesendet …"; render();
-  try{
-    await pushRegister(true);
-    const r = await fetch(SB().url+"/functions/v1/hyper-worker", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({secret:SB().secret, test:true})});
-    const t = await r.text();
-    pushInfo = r.ok ? "Test gesendet (" + t + "). Du kannst die App jetzt schließen." : "Server-Test fehlgeschlagen (" + r.status + "): " + t.slice(0,120);
-  }catch(e){ pushInfo = "Server-Test fehlgeschlagen: " + (e && e.message || e); }
-  render();
-}
-async function syncReminders(){
-  pushRegister();
-  const ln = LN(); if(!ln || !D || remPerm!=="granted") return;
-  try{
-    const pend = await ln.getPending();
-    if(pend.notifications.length) await ln.cancel({notifications: pend.notifications.map(n=>({id:n.id}))});
-    const now = new Date(), k0 = logicalDate(), set = doneSet(), list = [];
-    for(let n=0;n<14;n++){
-      const ds = new Date(slotTime(k0,12).getTime()+n*DAY).toLocaleDateString("sv-SE");
-      SLOTS.forEach(([hh,z],si)=>{
-        const at = slotTime(ds,hh); if(at<=now) return;
-        const open = openItems(z, n===0 ? set : new Set()); if(!open.length) return;
-        list.push({id:n*10+si+1, title:"HEAL · "+z, body:"Noch offen: "+remindBody(open), schedule:{at, allowWhileIdle:true}, channelId:"heal-reminder"});
-      });
+    if(ln){
+      const p = await ln.getPending();
+      if(p.notifications.length) await ln.cancel({notifications:p.notifications.map(n=>({id:n.id}))});
+    } else if("serviceWorker" in navigator && "PushManager" in window){
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = reg && await reg.pushManager.getSubscription();
+      if(sub){ if(SB()) await sbRpc("heal_push_register", {p_sub:sub.toJSON(), p_slots:{}}); await sub.unsubscribe(); }
     }
-    if(list.length) await ln.schedule({notifications:list});
-    const after = await ln.getPending(), nxt = after.notifications.map(n=>n.schedule&&n.schedule.at?new Date(n.schedule.at):null).filter(Boolean).sort((a,b)=>a-b)[0];
-    remInfo = after.notifications.length + " Erinnerungen geplant" + (nxt ? ", nächste: " + nxt.toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "") + ".";
-    try{ const ex = await ln.checkExactNotificationSetting(); exactState = (ex && ex.exact_alarm) || ""; }catch{ exactState = ""; }
-  }catch(err){ remInfo = "Fehler beim Planen: " + (err && err.message || err); console.warn("Erinnerungen", err); }
-  if(tab==="daily") render();
+  }catch(e){ console.warn("Erinnerungen abschalten", e); }
 }
-async function testReminder(){
-  const ln = LN(); if(!ln) return;
-  try{
-    try{ await ln.createChannel({id:"heal-reminder", name:"Erinnerungen Daily Plan", importance:4}); }catch{}
-    await ln.schedule({notifications:[{id:9999, title:"HEAL · Test", body:"Wenn du das siehst, funktionieren die Erinnerungen.", schedule:{at:new Date(Date.now()+10000), allowWhileIdle:true}, channelId:"heal-reminder"}]});
-    remInfo = "Testbenachrichtigung kommt in ca. 10 Sekunden. Du kannst die App dafür schließen.";
-  }catch(err){ remInfo = "Test fehlgeschlagen: " + (err && err.message || err); }
-  render();
-}
-async function enableReminders(){
-  try{
-    const ln = LN();
-    if(ln){ await ln.requestPermissions(); }
-    else if("Notification" in window){ await Notification.requestPermission(); }
-  }catch{}
-  await refreshPerm();
-  const ln = LN();
-  if(ln && remPerm==="granted"){ try{ await ln.createChannel({id:"heal-reminder", name:"Erinnerungen Daily Plan", importance:4}); }catch{} await syncReminders(); }
-  else if(remPerm==="granted") await pushRegister(true);
-  render();
-}
-async function tick(){
-  if(!D) return;
-  const k = logicalDate();
-  if(k!==lastDay){ lastDay=k; dailyHousekeeping(); syncReminders(); if(tab==="daily") render(); }
-  if(Date.now()-lastSync>3e5){ lastSync=Date.now(); syncAll(); }
-  if(LN() || !("Notification" in window) || Notification.permission!=="granted") return;
-  const fired = store.get("fired:"+k, []), set = doneSet(), now = new Date();
-  for(const [hh,z] of SLOTS){
-    if(fired.includes(hh)) continue;
-    const at = slotTime(k,hh); if(now<at || now-at>2*36e5) continue;
-    fired.push(hh); store.set("fired:"+k, fired);
-    const open = openItems(z,set); if(!open.length) continue;
-    const o = {body:"Noch offen: "+remindBody(open), tag:"heal-"+hh, icon:"icons/icon-192.png"};
-    try{ const reg = await navigator.serviceWorker.getRegistration(); reg ? reg.showNotification("HEAL · "+z, o) : new Notification("HEAL · "+z, o); }catch{}
-  }
+function tick(){
+  if(D && Date.now()-lastSync>3e5){ lastSync=Date.now(); syncAll(); }
 }
 function startApp(){
   $("#lock").hidden = true; $("#app").hidden = false; render();
   if(started) return; started = true;
   loadRezepte();
-  dailyHousekeeping(); lastDay = logicalDate();
   if(!SB() && foodSeed()) render();
   if(!SB() && lmSeed()) render();
-  refreshPerm().then(async ()=>{
-    const ln = LN(); if(ln && remPerm==="granted"){ try{ await ln.createChannel({id:"heal-reminder", name:"Erinnerungen Daily Plan", importance:4}); }catch{} }
-    await syncReminders(); tick(); syncAll();
-    if(tab==="daily") render();
-  });
+  remindersOff(); tick();
   setInterval(tick, 30000);
-  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ refreshPerm().then(()=>{ tick(); syncAll(); syncReminders(); if(tab==="daily") render(); }); } });
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ lastSync=0; tick(); if(tab==="daily") render(); } });
 }
 $("#lockForm").addEventListener("submit", async ev => {
   ev.preventDefault(); const msg = $("#lockMsg"); msg.textContent = "Prüfe …";
