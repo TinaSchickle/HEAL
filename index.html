@@ -227,12 +227,13 @@ table.lm .num{width:76px} table.lm .jn{width:104px} table.lm .note{min-width:360
 @media(max-width:900px){.wp .grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.wp .grid{grid-template-columns:1fr}}
 /* Daily Plan */
-.dp-titel{font:600 1.45rem var(--display);margin:28px 0 12px}
-.dp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.card.dp-card{margin-bottom:16px}
+.dp-teile{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 28px;padding:0 16px 8px}
+.dp-card h5{margin:12px 0 0;font:600 .74rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .card.dp-card{--z:var(--accent);padding:0;overflow:hidden}
 .dp-card.morgens{--z:#d9822b}.dp-card.mittag{--z:#c79a14}.dp-card.nachmittag{--z:#4f8a5b}.dp-card.abends{--z:#b25f89}.dp-card.nacht{--z:#6a77bd}
 .dp-card h4{margin:0;padding:11px 16px;font-size:1rem;display:flex;gap:8px;background:color-mix(in srgb,var(--z) 16%,var(--surface));border-bottom:2px solid var(--z)}
-.dp-card ul{list-style:none;margin:0;padding:4px 16px 8px}
+.dp-card ul{list-style:none;margin:0;padding:0}
 .dp-card li{position:relative;padding:9px 0 9px 18px}
 .dp-card li+li{border-top:1px solid var(--line)}
 .dp-card li::before{content:"";position:absolute;left:0;top:17px;width:8px;height:8px;border-radius:50%;background:var(--z)}
@@ -898,12 +899,16 @@ function dpItem(i){
 }
 function viewDaily(){
   const datum = dt(logicalDate()).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  const liste = items => `<ul>${[...items.filter(i=>!i.aus),...items.filter(i=>i.aus)].map(dpItem).join("")}</ul>`;
   return `<div class="dp"><h2>Daily Plan</h2><p class="lead">${esc(datum)} · Was ich jeden Tag nehme und mache.</p>
-  ${DP_ART.map(([art,titel,icon])=>`<h3 class="dp-titel">${icon} ${titel}</h3><div class="dp-grid">${D.daily.map(g=>{
-    const items = g.items.filter(i=>(i.art||"aktion")===art); if(!items.length) return "";
+  ${D.daily.map(g=>{
     const [zi,kl] = DP_ZEIT[g.zeit]||["•",""];
-    return `<section class="card dp-card ${kl}"><h4><span>${zi}</span>${esc(g.zeit)}</h4><ul>${[...items.filter(i=>!i.aus),...items.filter(i=>i.aus)].map(dpItem).join("")}</ul></section>`;
-  }).join("")}</div>`).join("")}${syncCard()}</div>`;
+    const teile = DP_ART.map(([art,titel,icon])=>{
+      const items = g.items.filter(i=>(i.art||"aktion")===art);
+      return items.length ? `<div><h5>${icon} ${titel}</h5>${liste(items)}</div>` : "";
+    }).join("");
+    return `<section class="card dp-card ${kl}"><h4><span>${zi}</span>${esc(g.zeit)}</h4><div class="dp-teile">${teile}</div></section>`;
+  }).join("")}${syncCard()}</div>`;
 }
 function viewWissen(){
   const K = D.wissen.kompass, E = D.wissen.einordnung;
