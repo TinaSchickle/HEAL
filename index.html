@@ -140,7 +140,7 @@ table.t td{padding:9px 10px 9px 0;border-top:1px solid var(--line);vertical-alig
 .antwort{width:100%;margin:2px 0 8px 27px;max-width:calc(100% - 27px);font:inherit;font-size:.9rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;resize:vertical}
 .dtl{display:block;font-size:.82rem;color:var(--muted)}
 /* Umschalter Planning / Doing */
-.areas{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px;max-width:360px}
+.areas{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px;max-width:480px}
 .areas button{flex:1;font:600 1rem var(--body);color:var(--muted);background:none;border:0;border-radius:8px;padding:9px 12px;cursor:pointer}
 .areas button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
 /* Foodlist */
@@ -195,6 +195,37 @@ table.lm .num{width:76px} table.lm .jn{width:104px} table.lm .note{min-width:360
 .rz-side summary{cursor:pointer;font:600 1.05rem var(--body)}
 .foot{margin-top:40px;color:var(--muted);font-size:.8rem}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+/* 4 Wochen Plan: Inhalt kommt verschlüsselt aus data.js (D.wochenplan) */
+.wp .w1{--a:#d9822b}.wp .w2{--a:#4f8a5b}.wp .w3{--a:#6a77bd}.wp .w4{--a:#b25f89}
+.wp [class*="w"]{--s:color-mix(in srgb,var(--a,var(--accent)) 12%,var(--surface))}
+.wp .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.wp .ov{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wp .ovh{display:block;background:var(--a);color:#fff;padding:10px 12px;font:600 1.1rem var(--display);text-decoration:none}
+.wp .ovh small{display:block;font:600 .7rem var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.wp .ov ul{list-style:none;margin:0;padding:4px 0}
+.wp .ov li a{display:flex;gap:10px;padding:8px 12px;color:inherit;text-decoration:none;font-size:.85rem;line-height:1.35}
+.wp .ov li+li{border-top:1px solid var(--line)}.wp .ov b{color:var(--a);min-width:20px}
+.wp .chips{display:flex;flex-wrap:wrap;gap:8px}
+.wp .chip{background:var(--s);color:var(--ink);border:0;border-left:4px solid var(--a);border-radius:8px;padding:8px 12px;text-decoration:none;font-size:.9rem;text-transform:none;letter-spacing:0;white-space:normal}
+.wp .chip small{display:block;color:var(--muted);font-size:.72rem}
+.wp .week>header{display:block;background:var(--a);color:#fff;border-radius:12px;padding:16px 20px}
+.wp .week>header span{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.wp .week>header h2{margin:0;font:600 1.7rem var(--display)}
+.wp .intro{color:var(--muted)}
+.wp .day{scroll-margin-top:12px}
+.wp .day>h3{font:600 1.35rem var(--display);color:var(--a);border-bottom:2px solid var(--a);padding-bottom:4px;margin:28px 0 12px}
+.wp .card{margin-bottom:12px}.wp .card h4{margin:0 0 6px;font-size:1.05rem}
+.wp .card p{margin:8px 0}
+.wp .recipe{background:var(--s);border-radius:10px;padding:2px 14px 6px;margin:12px 0;scroll-margin-top:12px}
+.wp h5{margin:12px 0 4px;font-size:.98rem;color:var(--a)}
+.wp ul,.wp ol{padding-left:20px}
+.wp .scroll{overflow-x:auto}.wp table{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0}
+.wp th,.wp td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+.wp .warn{background:var(--warn-soft);color:var(--ink);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:.9rem}
+.wp .warn::before{content:"⚠ "}
+.wp .closing{margin-top:32px}
+@media(max-width:900px){.wp .grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.wp .grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -248,9 +279,10 @@ const done = new Set(store.get("done", []));
 let tab = (location.hash||"#uebersicht").slice(1);
 const DOING = [["daily","Daily Plan"],["food","Foodlist"],["lebensmittel","Lebensmittel"],["rezepte","Rezepte"]];
 const PLANNING = [["uebersicht","Übersicht"],["symptome","Symptome"],["supplemente","Supplemente"],["plan","Mein Plan"],["todo","To-do"],["einkauf","Einkaufsliste"],["arzt","Arzt"],["werte","Werte"],["recherche","Recherche"],["wissen","Wissensbasis"],["personen","Personen"]];
-const AREAS = {planning:["Planning",PLANNING], doing:["Doing",DOING]};
-const areaOf = t => DOING.some(([id])=>id===t) ? "doing" : "planning";
-const lastTab = {planning:"uebersicht", doing:"daily"};
+const WOCHEN = [["wp","Übersicht"],["wp1","Woche 1"],["wp2","Woche 2"],["wp3","Woche 3"],["wp4","Woche 4"],["wprez","Rezepte"]];
+const AREAS = {planning:["Planning",PLANNING], doing:["Doing",DOING], wochen:["4 Wochen Plan",WOCHEN]};
+const areaOf = t => Object.keys(AREAS).find(a=>AREAS[a][1].some(([id])=>id===t)) || "planning";
+const lastTab = {planning:"uebersicht", doing:"daily", wochen:"wp"};
 
 /* Foodlist: eigene Einträge, lokal gespeichert und über Supabase abgeglichen (eine Sonderzeile mit Datum 1900-01-01). Neuere Änderung gewinnt. */
 const FOOD_CATS = [["super","Super Dos"],["do","Dos"],["neutral","Neutral"],["dont","Don'ts"]];
@@ -917,6 +949,17 @@ function viewPersonen(){
       ${p.notiz?`<div class="lbl">Notiz</div><p>${esc(p.notiz)}</p>`:""}</article>`).join("")}</div>`).join("")}`;
 }
 const VIEWS = {rezepte:viewRezepte,lebensmittel:viewLebensmittel,food:viewFood,wissen:viewWissen,personen:viewPersonen,daily:viewDaily,arzt:viewArzt,uebersicht:viewUebersicht,symptome:viewSymptome,supplemente:viewSupp,plan:viewPlan,todo:viewTodo,einkauf:viewEinkauf,werte:viewWerte,recherche:viewRecherche};
+WOCHEN.forEach(([id])=>{ VIEWS[id] = ()=>`<div class="wp">${D.wochenplan?.[id] || '<p class="meta">Noch kein Plan.</p>'}</div>`; });
+/* Sprungmarken im Plan: erst den passenden Tab öffnen, dann hinscrollen (der Hash gehört den Tabs) */
+document.addEventListener("click", e=>{
+  const a=e.target.closest('.wp a[href^="#"]'); if(!a) return;
+  e.preventDefault();
+  const ziel=a.getAttribute("href").slice(1);
+  const treffer=WOCHEN.find(([id])=>/^wp\d$/.test(id) && (ziel==="w"+id.slice(2) || D.wochenplan[id].includes("id='"+ziel+"'")));
+  if(!treffer) return;
+  tab=treffer[0]; history.pushState(null,"","#"+tab); render();
+  document.getElementById(ziel)?.scrollIntoView();
+});
 function render(){
   if(!VIEWS[tab]) tab="uebersicht";
   $("#sub").textContent = D.titel + " · Stand " + fmtDate(D.stand);
